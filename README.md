@@ -1,4 +1,4 @@
-# Ecomers · Conector Tiendanube
+# I See You · Conector Tiendanube
 
 Sistema chico para la tienda de la clienta: **cuando entra una venta pagada en Tiendanube, se registra sola, descuenta el stock y calcula la ganancia.** Las ventas de mostrador y los ajustes de stock hechos en el panel se mandan a Tiendanube, para no vender lo que no hay.
 
@@ -53,5 +53,5 @@ cd conector && ADMIN_TOKEN=una-clave-de-prueba-larga uvicorn app:app --reload
 
 ## Páginas de muestra (GitHub Pages)
 
-- `https://bsturniolo.github.io/ecomers/`: el modelo de tienda **furor.mza** (`index.html`).
-- `https://bsturniolo.github.io/ecomers/admin/`: el **panel** con datos inventados. Abre el mismo `conector/panel.html` de siempre y le suma `admin/demo.js`, que inventa productos y ventas en el navegador. No se conecta a ninguna tienda y lo que se carga se borra al recargar.
+- `https://bsturniolo.github.io/YseeYou/`: el modelo de tienda **furor.mza** (`index.html`).
+- `https://bsturniolo.github.io/YseeYou/admin/`: el **panel** con datos inventados. Abre el mismo `conector/panel.html` de siempre y le suma `admin/demo.js`, que inventa productos y ventas en el navegador. No se conecta a ninguna tienda y lo que se carga se borra al recargar.
