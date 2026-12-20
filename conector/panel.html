@@ -93,7 +93,7 @@
   .entrar .card { width:min(400px, 100%); padding:28px; }
   @media (max-width:860px) { .grid { grid-template-columns:repeat(auto-fit, minmax(min(150px,100%), 1fr)); gap:10px; } .stat b { font-size:21px; } .card { padding:16px; } }
   /* ---------- I SEE YOU: entrada + ojo de fondo (dibujado en #ojo) */
-  #ojo { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.92; transition:opacity 1.4s ease; }
+  #ojo { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.8; transition:opacity 1.4s ease; }
   main, #arriba { position:relative; z-index:1; }
   /* el panel flota sobre el ojo: estructura con bordes finos y fondos casi transparentes */
   html, body { background:#000; }
@@ -135,6 +135,40 @@
   #ojoHud { position:fixed; right:16px; bottom:12px; z-index:4; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font:11px/1.3 ui-monospace, Menlo, Consolas, monospace; color:var(--mut); pointer-events:none; text-align:right; }
   #ojoMsj { color:#ff8a8f; min-height:1.3em; }
   @media (max-width:860px) { #ojoHud { bottom:calc(70px + env(safe-area-inset-bottom)); right:10px; } #ojoCuenta { display:none; } #intro { padding:7vh 16px 9vh; } }
+  /* ---------- todo escrito en el vidrio: menú abajo sin marco, tarjetas sin caja */
+  #lado { inset:auto 0 0 0; top:auto !important; width:auto; height:auto; flex-direction:row; align-items:center; gap:20px; padding:16px 24px 18px; background:linear-gradient(to top, rgba(0,0,0,.95) 45%, rgba(0,0,0,.5) 75%, transparent); border:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  body.ojo-cerrado #lado { background:linear-gradient(to top, rgba(0,0,0,.95) 45%, rgba(0,0,0,.5) 75%, transparent); border:0; }
+  .marca { padding:0; }
+  #nav { flex-direction:row; gap:4px; margin:0 auto; }
+  #nav a, #nav a:hover, #nav a.on { background:none; }
+  #nav a { padding:8px 12px; }
+  #nav a:hover { color:var(--tx); }
+  #nav a.on { color:var(--acc); text-shadow:0 0 14px color-mix(in srgb, var(--acc) 70%, transparent), 0 1px 10px #000; }
+  #estadoTienda { margin:0; padding:0; background:none; border:0; text-align:right; text-shadow:0 1px 8px #000; }
+  #estadoTienda b { justify-content:flex-end; }
+  #ojoModo { margin:0; padding:0; background:none; border:0; gap:0; flex-direction:column; align-items:flex-start; }
+  #ojoModo button { flex:none; padding:2px 6px; background:none; text-shadow:0 1px 8px #000; }
+  #ojoModo button[aria-pressed="true"] { background:none; color:var(--tx); }
+  #ojoModo button[aria-pressed="true"]::before { content:"● "; color:var(--acc); font-size:9px; vertical-align:2px; }
+  #arriba { margin:0 auto; max-width:1240px; }
+  main { margin:0 auto; padding-bottom:120px; }
+  #ojoHud { bottom:auto; top:14px; }
+  .ojo-boton, .ojo-boton:hover { background:none; border-color:transparent; text-shadow:0 1px 8px #000; }
+  /* ojo abierto: números y textos en el aire */
+  .card { --bg:transparent; background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; text-shadow:0 0 6px #000, 0 1px 14px #000, 0 0 2px #000; }
+  .card .tag, .card button, .card input, .card select { text-shadow:none; }
+  .card input, .card select { background:rgba(0,0,0,.5); }
+  .card button:not(.pri) { background:rgba(0,0,0,.35); }
+  .ultima .q { background:transparent; }
+  .ultima, th, td { border-color:rgba(255,255,255,.06) !important; }
+  /* ojo cerrado: aparece el marco, pero casi no se ve */
+  body.ojo-cerrado .card { background:rgba(255,255,255,.018); border-color:rgba(255,255,255,.05); }
+  @media (max-width:860px) {
+    #lado, body.ojo-cerrado #lado { background:linear-gradient(to top, #000 50%, rgba(0,0,0,.6) 80%, transparent); padding:14px 4px calc(8px + env(safe-area-inset-bottom)); -webkit-backdrop-filter:none; backdrop-filter:none; border:0; }
+    #nav { margin:0; } #nav a { padding:6px 0; }
+    #ojoHud { top:auto; bottom:calc(76px + env(safe-area-inset-bottom)); }
+    main { padding-bottom:110px; }
+  }
 </style>
 </head>
 <body class="en-intro">
@@ -571,8 +605,8 @@ render();
     venas.push({ pts, a: rnd(.25, .7), g: rnd(.8, 2.2) });
   }
   const rayos = Array.from({ length: 170 }, () => ({ a: rnd(0, Math.PI * 2), r1: rnd(.36, .5), r2: rnd(.7, .98), c: Math.random(), g: rnd(.8, 2) }));
-  const pestanas = Array.from({ length: 120 }, (_, i) => ({ t: .06 + .88 * i / 119 + rnd(-.004, .004), l: rnd(.7, 1.3), curva: rnd(.5, .9), g: rnd(.8, 1.5), o: rnd(-.12, .12) }));
-  const pestanasAbajo = Array.from({ length: 40 }, (_, i) => ({ t: .2 + .7 * i / 39 + rnd(-.006, .006), l: rnd(.5, 1.2), curva: rnd(.1, .3), g: rnd(.6, 1.1) }));
+  const pestanas = Array.from({ length: 75 }, (_, i) => ({ t: .08 + .84 * i / 74 + rnd(-.004, .004), l: rnd(.7, 1.3), curva: rnd(.5, .9), g: rnd(.8, 1.5), o: rnd(-.12, .12) }));
+  const pestanasAbajo = Array.from({ length: 22 }, (_, i) => ({ t: .25 + .6 * i / 21 + rnd(-.006, .006), l: rnd(.5, 1.2), curva: rnd(.1, .3), g: rnd(.6, 1.1) }));
   const criptas = Array.from({ length: 34 }, () => ({ a: rnd(0, Math.PI * 2), r: rnd(.56, .86), l: rnd(.04, .1), g: rnd(.015, .035) }));
   // colores del iris (ámbar como el del video; el celeste aparece en el evento "cambio de color")
   const IRIS = {
@@ -601,8 +635,8 @@ render();
   }
   function objetivo() {
     if (modo === 'intro') return { cx: w / 2, cy: h * .5, W: Math.min(Math.max(w * .92, Math.min(w * 1.5, h * .75)), h * 1.32, 1300) };
-    const lado = w > 860 ? 228 : 0, ancho = w - lado;
-    return { cx: lado + ancho / 2, cy: h * .55, W: Math.min(Math.max(ancho * .92, Math.min(ancho * 1.6, h * .75)), h * 1.3, 1150) };
+    const lado = 0, ancho = w;
+    return { cx: lado + ancho / 2, cy: h * .5, W: Math.min(Math.max(ancho * .92, Math.min(ancho * 1.6, h * .75)), h * 1.3, 1150) };
   }
 
   // ---------- pestañeos y contador
@@ -726,13 +760,13 @@ render();
     // forma del ojo
     const cierre = cl(m.cierre, -.3, 1);
     const L = [cx - W / 2, cy + H * .04], R = [cx + W / 2, cy - H * .06];
-    const ku = [cx - W * .06, lerp(cy - H * 1.08, cy + H * .78, cierre)], kd = [cx + W * .04, cy + H * .82];
+    const kd = [cx + W * .04, cy + H * .82], ku = [lerp(cx - W * .06, kd[0], cl(cierre, 0, 1)), lerp(cy - H * 1.08, kd[1], cl(cierre, -.3, 1))];
     const forma = () => { c.beginPath(); c.moveTo(...L); c.quadraticCurveTo(...ku, ...R); c.quadraticCurveTo(...kd, ...L); c.closePath(); };
     c.save(); forma(); c.clip();
     // blanco del ojo
     c.save(); c.translate(cx, cy); c.scale(1, .45);
     g = c.createRadialGradient(0, 0, 0, 0, 0, W * .5);
-    g.addColorStop(0, '#f1e8e4'); g.addColorStop(.36, '#dccbc6'); g.addColorStop(.62, '#a77470'); g.addColorStop(.85, '#4a1517'); g.addColorStop(1, '#120203');
+    g.addColorStop(0, '#c9b4ae'); g.addColorStop(.3, '#a3807a'); g.addColorStop(.55, '#5e302f'); g.addColorStop(.8, '#250809'); g.addColorStop(1, '#070101');
     c.fillStyle = g; c.fillRect(-W, -W, 2 * W, 2 * W); c.restore();
     c.lineCap = 'round';
     for (const v of venas) {
@@ -780,8 +814,8 @@ render();
     c.beginPath(); c.arc(ix + RI * .28, iy + RI * .3, RI * .035, 0, 7); c.fill();
     // sombra del párpado y de las esquinas
     const yArriba = .25 * L[1] + .5 * ku[1] + .25 * R[1];
-    g = c.createLinearGradient(0, yArriba, 0, yArriba + H * .42); g.addColorStop(0, 'rgba(25,0,2,.9)'); g.addColorStop(1, 'rgba(25,0,2,0)');
-    c.fillStyle = g; c.fillRect(cx - W, yArriba - 4, 2 * W, H * .5);
+    g = c.createLinearGradient(0, yArriba, 0, yArriba + H * .45); g.addColorStop(0, 'rgba(8,0,1,.92)'); g.addColorStop(1, 'rgba(8,0,1,0)');
+    c.fillStyle = g; c.fillRect(cx - W, yArriba - 4, 2 * W, H * .62);
     for (const [px, py] of [L, R]) {
       g = c.createRadialGradient(px, py, 0, px, py, W * .2); g.addColorStop(0, 'rgba(120,10,20,.75)'); g.addColorStop(1, 'rgba(120,10,20,0)');
       c.fillStyle = g; c.fillRect(px - W * .2, py - W * .2, W * .4, W * .4);
@@ -800,14 +834,14 @@ render();
       const l = H * (arriba ? .07 + .17 * Math.sin(Math.PI * p.t) : .025 + .055 * Math.sin(Math.PI * p.t)) * p.l;
       const fx = px + dx * l + (p.t - .5) * l * p.curva * (arriba ? 1 : -.5), fy = py + dy * l + (arriba ? -1 : 1) * l * p.curva * .35;
       const mx = px + dx * l * .55, my = py + dy * l * .55;
-      c.lineWidth = p.g * W / 330; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(mx, my, (mx + fx) / 2, (my + fy) / 2); c.stroke();
-      c.lineWidth = p.g * W / 900; c.beginPath(); c.moveTo((mx + fx) / 2, (my + fy) / 2); c.lineTo(fx, fy); c.stroke();
+      c.lineWidth = p.g * W / 560; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(mx, my, (mx + fx) / 2, (my + fy) / 2); c.stroke();
+      c.lineWidth = p.g * W / 1500; c.beginPath(); c.moveTo((mx + fx) / 2, (my + fy) / 2); c.lineTo(fx, fy); c.stroke();
     };
-    c.strokeStyle = '#9a7a72'; for (const p of pestanas) pelo(p, L, ku, R, true);
-    c.strokeStyle = '#6e5450'; for (const p of pestanasAbajo) pelo(p, L, kd, R, false);
+    c.strokeStyle = '#5c4642'; for (const p of pestanas) pelo(p, L, ku, R, true);
+    c.strokeStyle = '#3d2d2b'; for (const p of pestanasAbajo) pelo(p, L, kd, R, false);
     // todo lo de afuera se hunde en negro
     c.save(); c.translate(cx, cy); c.scale(1, .62);
-    g = c.createRadialGradient(0, 0, W * .42, 0, 0, W * .7);
+    g = c.createRadialGradient(0, 0, W * .3, 0, 0, W * .62);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.55, 'rgba(0,0,0,.75)'); g.addColorStop(1, '#000');
     c.fillStyle = g; c.fillRect(-w * 2, -h * 4, w * 4, h * 8); c.restore();
   }
@@ -852,13 +886,13 @@ render();
     gx.globalCompositeOperation = 'source-in'; gx.drawImage(SC, 0, 0);
     gx.globalCompositeOperation = 'source-over';
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, w, h);
-    ctx.globalAlpha = .26; ctx.drawImage(SC, 0, 0); ctx.globalAlpha = 1;
+    ctx.globalAlpha = .2; ctx.drawImage(SC, 0, 0); ctx.globalAlpha = 1;
     if (m.glitch > 0) {
       for (let y = 0; y < h; y += 24) { const d = Math.random() < .35 ? rnd(-40, 40) * m.glitch : 0; ctx.drawImage(GC, 0, y, w, 24, d, y, w, 24); }
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45 * m.glitch; ctx.drawImage(GC, 6, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     } else {
       ctx.drawImage(GC, 0, 0);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(GC, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .42; ctx.drawImage(GC, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
   }
 

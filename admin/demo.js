@@ -270,7 +270,7 @@
     const st = document.createElement('style');
     st.textContent = '#demoCartel{background:#f2c35b;color:#1b1f2a;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:7px 16px}'
       + '#demoCartel a{color:inherit}'
-      + '#demoCartel{position:relative;z-index:5}' + '@media (min-width:861px){#demoCartel{position:fixed;top:0;left:0;right:0;z-index:50;height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body{padding-top:32px}#lado{top:32px!important}}';
+      + '#demoCartel{position:relative;z-index:5}' + '@media (min-width:861px){#demoCartel{position:fixed;top:0;left:0;right:0;z-index:50;height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body{padding-top:32px}}';
     document.head.appendChild(st);
     const c = document.createElement('div');
     c.id = 'demoCartel'; c.setAttribute('role', 'note');
