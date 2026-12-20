@@ -92,7 +92,14 @@ CREATE INDEX IF NOT EXISTS plata_ts ON plata (ts);
 
 # Columnas agregadas después de la primera versión: se suman solas a una base vieja.
 COLUMNAS_NUEVAS = {
+    "productos": {
+        "ejemplo": "INTEGER NOT NULL DEFAULT 0",    # 1 = dato inventado para ver el panel andando (se saca desde Conexión)
+    },
+    "plata": {
+        "ejemplo": "INTEGER NOT NULL DEFAULT 0",
+    },
     "ventas": {
+        "ejemplo": "INTEGER NOT NULL DEFAULT 0",
         "detalle": "TEXT NOT NULL DEFAULT '{}'",    # JSON: horarios, envío, pago, cupones, notas
         "pedido_tn": "TEXT NOT NULL DEFAULT ''",    # JSON: el pedido completo tal como lo mandó Tiendanube
         "envio_costo": "REAL NOT NULL DEFAULT 0",   # lo que paga la tienda por el envío

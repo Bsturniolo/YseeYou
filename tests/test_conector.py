@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import json
+import os
 import pathlib
 import sys
 
@@ -12,6 +13,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "conector"))
 import app as conector  # noqa: E402
 
+os.environ["DATOS_EJEMPLO"] = "0"  # las pruebas arrancan con la base vacía (sin datos de ejemplo)
 TOKEN = "token-de-prueba-123456"
 ADMIN = {"Authorization": f"Bearer {TOKEN}"}
 SECRETO = "secreto-de-la-app"
@@ -560,3 +562,54 @@ def test_sin_internet_da_un_error_claro(c, tn):
     assert r.status_code == 400 and "internet" in r.json()["detail"]
     r = cl.post("/api/traer-pedidos", headers=ADMIN)
     assert r.status_code == 502 and "internet" in r.json()["detail"]
+
+
+# ---------------------------------------------------------------- datos de ejemplo
+def test_datos_de_ejemplo_se_cargan_solos_y_se_sacan(tmp_path, tn):
+    a = conector.crear_app(str(tmp_path / "e.db"), admin_token=TOKEN, app_id="999", secreto_app=SECRETO, url_publica="",
+                           contacto="x", tienda_esperada="", http=httpx.Client(transport=httpx.MockTransport(tn)),
+                           tareas_de_fondo=False, datos_ejemplo=True)
+    c = TestClient(a)
+    e = c.get("/api/estado", headers=ADMIN).json()
+    assert e["ejemplo"]["productos"] == 16 and e["ejemplo"]["ventas"] > 100 and e["ejemplo"]["plata"] > 10
+    assert e["hoy"]["n"] >= 1 and e["mes"]["total"] > 0 and e["sin_sincronizar"] == 0
+    ps = {p["sku"]: p for p in c.get("/api/productos", headers=ADMIN).json()}
+    assert ps["VENT-18"]["stock"] == 14 and ps["COC-GIRA"]["stock"] == 0 and ps["VENT-18"]["tn_variante_id"] is None
+    # El kardex cierra con el stock de la tabla
+    base = a.state.base
+    for p in ps.values():
+        if p["controla_stock"]:
+            assert base.uno("SELECT COALESCE(SUM(cantidad),0) s FROM movimientos WHERE producto_id = ?", (p["id"],))["s"] == p["stock"]
+    assert len(c.get("/api/clientes", headers=ADMIN).json()) >= 10
+    # Una venta "en vivo" y una venta a mano con un producto de ejemplo
+    conector.ejemplo.venta_viva(base)
+    v = c.post("/api/ventas", json={"items": [{"producto_id": ps["CARG-20W"]["id"], "cantidad": 1}], "medio_pago": "Efectivo"},
+               headers=ADMIN).json()
+    assert v["total"] == 11900
+    # Sacarlos deja la base vacía y no vuelven a cargarse al reiniciar
+    r = c.post("/api/ejemplo/borrar", headers=ADMIN).json()
+    assert r["productos"] == 16
+    for t in ("productos", "ventas", "movimientos", "plata"):
+        assert base.uno(f"SELECT COUNT(*) n FROM {t}")["n"] == 0, t
+    a2 = conector.crear_app(str(tmp_path / "e.db"), admin_token=TOKEN, app_id="999", secreto_app=SECRETO, url_publica="",
+                            contacto="x", tienda_esperada="", tareas_de_fondo=False, datos_ejemplo=True)
+    assert TestClient(a2).get("/api/estado", headers=ADMIN).json()["ejemplo"] == {"productos": 0, "ventas": 0, "plata": 0}
+    # Se pueden volver a cargar, y al conectar la tienda se sacan solos
+    assert c.post("/api/ejemplo/cargar", headers=ADMIN).json()["productos"] == 16
+    r = c.post("/api/instalar/codigo", json={"codigo": "codigo-bueno"}, headers=ADMIN)
+    assert r.status_code == 200 and "datos de ejemplo" in r.json()["mensaje"]
+    e = c.get("/api/estado", headers=ADMIN).json()
+    assert e["ejemplo"] == {"productos": 0, "ventas": 0, "plata": 0} and e["conectada"] is True
+    assert {p["sku"] for p in c.get("/api/productos", headers=ADMIN).json()} == {"VENT-01", "FUN-NEG", "FUN-ROJ", "STK"}
+    assert c.post("/api/ejemplo/cargar", headers=ADMIN).status_code == 409
+
+
+def test_datos_de_ejemplo_viejos_se_renuevan(tmp_path):
+    a = conector.crear_app(str(tmp_path / "e.db"), admin_token=TOKEN, app_id="", secreto_app="", url_publica="", contacto="",
+                           tienda_esperada="", tareas_de_fondo=False, datos_ejemplo=True)
+    base = a.state.base
+    base.set("ejemplo_ts", str(conector.ahora_ms() - 3 * 86_400_000))
+    viejo = base.uno("SELECT MAX(id) m FROM ventas")["m"]
+    assert conector.ejemplo.renovar_si_hace_falta(base)
+    assert base.uno("SELECT MIN(id) m FROM ventas")["m"] > viejo
+    assert not conector.ejemplo.renovar_si_hace_falta(base)
