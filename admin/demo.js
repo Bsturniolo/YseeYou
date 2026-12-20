@@ -254,6 +254,9 @@
   }
 
   // El panel usa fetch('/api/...'): acá se contesta sin salir a internet.
+  // Para ver al ojo reaccionar: de vez en cuando entra una venta web inventada (cada 3 a 6 minutos).
+  const ventaSola = () => setTimeout(() => { nuevaVenta(Date.now(), 'web'); ventaSola(); }, (3 + Math.random() * 3) * 60000);
+  ventaSola();
   const fetchReal = window.fetch.bind(window);
   window.fetch = async (url, op = {}) => {
     if (!String(url).includes('/api/')) return fetchReal(url, op);

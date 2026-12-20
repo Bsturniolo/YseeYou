@@ -6,7 +6,7 @@
 <title>I See You · panel de la tienda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
   /* Identidad propia de Ecomers: noche azulada + violeta eléctrico */
   :root {
@@ -14,7 +14,7 @@
     --bg:#0e1014; --bg2:#151821; --card:#171b23; --tx:#eef0f5; --mut:#98a1b3; --line:#252a35; --line2:#343b49;
     --acc:#9d8cff; --on-acc:#15102e; --acc-soft:#23203d; --ok:#6fd8a0; --ok-soft:#15302a; --bad:#ff8f8f; --bad-soft:#3a1d22; --warn:#ffc46b; --warn-soft:#362a14;
     --sombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.22);
-    --disp:"Bricolage Grotesque", "Inter", system-ui, sans-serif; --sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --disp:"Amatic SC", "Arial Narrow", system-ui, sans-serif; --sans:"Amatic SC", "Arial Narrow", system-ui, sans-serif;
     --t1:#2a2160; --t2:#171b23; --tt:#c9bfff;
   }
   * { box-sizing:border-box; }
@@ -30,8 +30,6 @@
   #nav a svg { width:19px; height:19px; flex:none; }
   #nav a:hover { background:var(--bg); color:var(--tx); }
   #nav a.on { background:var(--acc); color:var(--on-acc); }
-  #estadoTienda { margin-top:auto; padding:12px; border-radius:12px; background:var(--bg); font-size:12px; color:var(--mut); line-height:1.4; }
-  #estadoTienda b { color:var(--tx); font-weight:600; display:flex; align-items:center; gap:6px; margin-bottom:2px; }
   .punto { width:8px; height:8px; border-radius:50%; background:var(--mut); display:inline-block; } .punto.ok { background:var(--ok); } .punto.bad { background:var(--bad); }
   #arriba { margin-left:228px; padding:22px 32px 6px; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   #titulo { font:600 26px/1.2 var(--disp); margin:0; letter-spacing:-.01em; }
@@ -100,15 +98,9 @@
   #lado { background:linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.35) 70%, transparent); border-right:0; transition:background .6s, border-color .6s; }
   #nav a { text-shadow:0 1px 10px #000, 0 0 2px #000; } #nav a.on { text-shadow:none; }
   #nav a:hover { background:rgba(255,255,255,.07); }
-  #estadoTienda { background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.07); }
   #titulo, #subtitulo { text-shadow:0 2px 14px #000, 0 0 3px #000; }
   .card { --bg:rgba(255,255,255,.045); background:rgba(6,7,10,.38); border-color:rgba(255,255,255,.09); box-shadow:0 12px 40px rgba(0,0,0,.5); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); transition:background .6s, border-color .6s; }
   .card button:not(.pri) { background:rgba(255,255,255,.05); }
-  #ojoModo { margin-top:10px; display:flex; gap:4px; padding:3px; border-radius:11px; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.08); }
-  #ojoModo button { flex:1; padding:6px 4px; font-size:12px; border:0; background:transparent; color:var(--mut); border-radius:8px; }
-  #ojoModo button[aria-pressed="true"] { background:rgba(255,255,255,.1); color:var(--tx); }
-  .ojo-boton { display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,.45); }
-  .ojo-boton svg { width:18px; height:18px; }
   /* ojo cerrado: vuelve la estructura, las cosas dejan de flotar */
   body.ojo-cerrado #lado { background:rgba(14,16,21,.86); border-right:1px solid var(--line); }
   body.ojo-cerrado .card { background:rgba(20,23,30,.8); border-color:var(--line); }
@@ -116,7 +108,6 @@
   @media (max-width:860px) {
     #lado { background:rgba(0,0,0,.55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-top:1px solid rgba(255,255,255,.07); }
     body.ojo-cerrado #lado { background:rgba(14,16,21,.92); border-top:1px solid var(--line); }
-    #ojoModo { display:none; }
   }
   #lado, #arriba, main, #ojoHud { transition:opacity .9s ease .25s; }
   body.en-intro { background:#000; overflow:hidden; }
@@ -144,16 +135,9 @@
   #nav a { padding:8px 12px; }
   #nav a:hover { color:var(--tx); }
   #nav a.on { color:var(--acc); text-shadow:0 0 14px color-mix(in srgb, var(--acc) 70%, transparent), 0 1px 10px #000; }
-  #estadoTienda { margin:0; padding:0; background:none; border:0; text-align:right; text-shadow:0 1px 8px #000; }
-  #estadoTienda b { justify-content:flex-end; }
-  #ojoModo { margin:0; padding:0; background:none; border:0; gap:0; flex-direction:column; align-items:flex-start; }
-  #ojoModo button { flex:none; padding:2px 6px; background:none; text-shadow:0 1px 8px #000; }
-  #ojoModo button[aria-pressed="true"] { background:none; color:var(--tx); }
-  #ojoModo button[aria-pressed="true"]::before { content:"● "; color:var(--acc); font-size:9px; vertical-align:2px; }
   #arriba { margin:0 auto; max-width:1240px; }
   main { margin:0 auto; padding-bottom:120px; }
   #ojoHud { bottom:auto; top:14px; }
-  .ojo-boton, .ojo-boton:hover { background:none; border-color:transparent; text-shadow:0 1px 8px #000; }
   /* ojo abierto: números y textos en el aire */
   .card { --bg:transparent; background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; text-shadow:0 0 6px #000, 0 1px 14px #000, 0 0 2px #000; }
   .card .tag, .card button, .card input, .card select { text-shadow:none; }
@@ -169,9 +153,37 @@
     #ojoHud { top:auto; bottom:calc(76px + env(safe-area-inset-bottom)); }
     main { padding-bottom:110px; }
   }
+  /* ---------- letras rayadas a mano, como el ojo: Amatic SC + un temblor (filtro #rayado) en lo grande */
+  /* Amatic es angosta y bajita: todo el contenido se agranda parejo */
+  main { zoom:1.3; max-width:calc(1240px / 1.3); } #toast { zoom:1.3; }
+  body { font-weight:700; letter-spacing:.02em; }
+  #arriba { display:none !important; }
+  #lado { justify-content:center; }
+  #nav { gap:clamp(14px, 3.2vw, 46px); margin:0; }
+  #nav a { font-size:27px; padding:6px 2px; letter-spacing:.05em; filter:url(#rayado); }
+  #nav a.on { color:#fff; text-shadow:0 0 16px color-mix(in srgb, var(--acc) 80%, transparent), 0 1px 10px #000; }
+  .stat b, h2, #iTitulo { filter:url(#rayado); text-shadow:.8px .4px 0 rgba(255,255,255,.28), -.7px -.5px 0 rgba(255,255,255,.2), 0 0 10px #000, 0 1px 14px #000; }
+  .stat b { font-size:36px; font-weight:700; letter-spacing:.02em; }
+  h2 { font-size:22px; font-weight:700; letter-spacing:.03em; }
+  .stat > small:first-child { font-size:12px; letter-spacing:.12em; }
+  main { padding-top:30px; }
+  #iTitulo { font-family:"Amatic SC", ui-monospace, monospace; font-size:clamp(54px, 11vw, 120px); letter-spacing:.22em; padding-left:.22em; }
+  #iSub, #iLinea, #iEntrar { font-family:"Amatic SC", ui-monospace, monospace; font-weight:700; }
+  #iSub { font-size:18px; } #iLinea { font-size:24px; } #iEntrar { font-size:20px; }
+  .ojo-ajustes .ojo-fila { display:flex; align-items:baseline; gap:6px 14px; flex-wrap:wrap; margin:6px 0; }
+  .ojo-ajustes .ojo-fila > .mut:first-child { width:60px; }
+  .ojo-ajustes button { background:none !important; border:0; padding:2px 4px; color:var(--mut); font-size:16px; }
+  .ojo-ajustes button[aria-pressed="true"] { color:#fff; text-shadow:0 0 12px color-mix(in srgb, var(--acc) 80%, transparent); }
+  .ojo-ajustes button[aria-pressed="true"]::before { content:"● "; color:var(--acc); font-size:.6em; vertical-align:.25em; }
+  @media (max-width:860px) {
+    #nav { gap:0; width:100%; justify-content:space-between; overflow-x:auto; }
+    #nav a { font-size:19px; padding:6px 4px; flex:none; }
+    .stat b { font-size:27px; } main { zoom:1.12; max-width:none; }
+  }
 </style>
 </head>
 <body class="en-intro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rayado"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
 <canvas id="ojo" aria-hidden="true"></canvas>
 <div id="intro" role="dialog" aria-label="Bienvenida">
   <div><h1 id="iTitulo">I SEE YOU</h1><p id="iSub">panel de la tienda</p></div>
@@ -179,10 +191,7 @@
 </div>
 <div id="ojoHud" aria-hidden="true"><span id="ojoCuenta"></span><span id="ojoMsj"></span></div>
 <aside id="lado">
-  <div class="marca"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span><span><b>I See You</b><small>panel de la tienda</small></span></div>
   <nav id="nav"></nav>
-  <div id="estadoTienda"></div>
-  <div id="ojoModo" role="group" aria-label="El ojo"><button type="button" data-modo="abierto">Ojo abierto</button><button type="button" data-modo="cerrado">Ojo cerrado</button></div>
 </aside>
 <div id="arriba"><div><h1 id="titulo"></h1><p id="subtitulo"></p></div><div id="acciones"></div></div>
 <main id="vista"></main>
@@ -215,18 +224,7 @@ const VISTAS = [
   ['balances', 'Balances', 'Ganancia, gastos e inversión'], ['clientes', 'Clientes', 'Quién compra y cuánto'],
   ['conexion', 'Conexión', 'Tiendanube y sincronización'],
 ];
-document.getElementById('nav').innerHTML = VISTAS.map(([k, n]) => `<a href="#${k}" data-v="${k}">${ICONOS[k]}<span>${n}</span></a>`).join('');
-
-async function estadoLateral() {
-  try {
-    const e = await api('/api/estado?tz=' + TZ);
-    const m = e.ultima_traida ? Math.round((Date.now() - e.ultima_traida) / 60000) : null;
-    $('#estadoTienda').innerHTML = e.conectada
-      ? `<b><span class="punto ${e.error_traer ? 'bad' : 'ok'}"></span>${e.error_traer ? 'Problema al traer ventas' : 'Tiendanube conectada'}</b>${m === null ? 'Todavía sin traer ventas' : 'Ventas al día ' + (m < 1 ? 'recién' : `hace ${m} min`)}`
-      : `<b><span class="punto"></span>Sin conectar</b><a href="#conexion">Conectar Tiendanube</a>`;
-    return e;
-  } catch (err) { return null; }
-}
+document.getElementById('nav').innerHTML = VISTAS.map(([k, n]) => `<a href="#${k}" data-v="${k}"><span>${n}</span></a>`).join('');
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); if (window.ojo) window.ojo.evento('sorpresa'); }
 
@@ -260,9 +258,8 @@ async function render() {
   if (!VISTAS.some(x => x[0] === v)) v = 'inicio';
   const info = VISTAS.find(x => x[0] === v);
   $('#titulo').textContent = info[1]; $('#subtitulo').textContent = info[2]; $('#acciones').innerHTML = '';
-  document.title = info[1] + ' · Panel de la tienda';
+  document.title = info[1] + ' · I See You';
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
-  if (!S.ultEstado || Date.now() - S.ultEstado > 30000) { S.ultEstado = Date.now(); estadoLateral(); }
   try { await ({ inicio, ventas, productos, vender, balances, clientes, conexion }[v] || inicio)(); } catch (e) { fallo(e); }
 }
 window.onhashchange = render;
@@ -271,19 +268,14 @@ window.onhashchange = render;
 // ---------- Inicio
 async function inicio() {
   const [e, vs] = await Promise.all([api('/api/estado?tz=' + TZ), api('/api/ventas?limite=6')]);
-  const h = new Date().getHours();
-  $('#titulo').textContent = h < 13 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
-  $('#subtitulo').textContent = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('#acciones').innerHTML = '<div class="row"><button id="bOjo" class="ojo-boton" type="button"></button><a href="#vender"><button class="pri">+ Venta por fuera</button></a></div>';
-  if (window.ojo) window.ojo.boton($('#bOjo'));
-  const av = (tipo, txt, link, linkTxt) => `<li><span class="ic tag ${tipo}" style="padding:0">${tipo === 'ok' ? '✓' : '!'}</span><span>${txt}</span>${link ? `<a href="${link}">${linkTxt}</a>` : ''}</li>`;
+  const av = (tipo, txt, link, linkTxt, ojo) => `<li${ojo ? ` data-ojo="${ojo}"` : ''}><span class="ic tag ${tipo}" style="padding:0">${tipo === 'ok' ? '✓' : '!'}</span><span>${txt}</span>${link ? `<a href="${link}">${linkTxt}</a>` : ''}</li>`;
   const alertas = [
     !e.conectada && av('warn', 'La tienda todavía no está conectada.', '#conexion', 'Conectar'),
     e.error_traer && av('bad', 'No se pudieron traer las últimas ventas de Tiendanube.', '#conexion', 'Ver'),
     e.ventas_revisar && av('warn', `${e.ventas_revisar} venta(s) web con productos que no se reconocieron por SKU.`, '#ventas', 'Revisar'),
     e.avisos_error && av('bad', `${e.avisos_error} aviso(s) de Tiendanube con problemas.`, '#conexion', 'Ver'),
     e.sin_sincronizar && av('warn', `${e.sin_sincronizar} producto(s) con stock pendiente de mandar a Tiendanube.`, '', ''),
-    e.stock_bajo && av('warn', `${e.stock_bajo} producto(s) con poco stock.`, '#productos', 'Ver'),
+    e.stock_bajo && av('warn', `${e.stock_bajo} producto(s) con poco stock.`, '#productos', 'Ver', 'stock'),
   ].filter(Boolean);
   $('#vista').innerHTML = `
   <div class="grid">
@@ -527,7 +519,11 @@ async function clientes() {
 async function conexion() {
   const [e, avs] = await Promise.all([api('/api/estado?tz=' + TZ), api('/api/avisos?limite=30')]);
   const hace = ms => { if (!ms) return 'nunca'; const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : fecha(ms); };
-  $('#vista').innerHTML = `<div class="card"><h2>Tiendanube</h2>
+  $('#vista').innerHTML = `<div class="card ojo-ajustes"><h2>El ojo</h2>
+    <div class="ojo-fila"><span class="mut">Ojo</span><button type="button" data-ojo-modo="abierto">abierto</button><button type="button" data-ojo-modo="cerrado">cerrado</button><span class="tiny mut">Cerrado: se ve el marco de las cosas.</span></div>
+    <div class="ojo-fila"><span class="mut">Latido</span><button type="button" data-ojo-sonido="no">en silencio</button><button type="button" data-ojo-sonido="si">con sonido</button><span class="tiny mut">Se oye el corazón del ojo, más rápido cuando pasa algo.</span></div>
+    <p class="tiny mut" style="margin:10px 0 0">Pestañeó <b data-ojo-cuenta></b> veces en este navegador. Cada 1000 muestra algo en el reflejo. Reacciona a las ventas nuevas, a los récords del día y del mes, al poco stock y a las horas sin vender.</p></div>
+  <div class="card"><h2>Tiendanube</h2>
     <p>${e.conectada ? `<span class="tag ok">Conectada</span> Tienda N° ${esc(e.tienda_id)}` : '<span class="tag bad">Sin conectar</span>'}</p>
     ${!e.configurada ? '<p class="tag warn">Faltan los datos de la app (TN_APP_ID y TN_APP_SECRETO). Ver docs/PASOS.md.</p>' : ''}
     ${e.conectada ? `<p>Ventas traídas de Tiendanube: <b>${hace(e.ultima_traida)}</b>. <span class="mut">La app las busca sola al prenderse y cada ${e.traer_cada_min} min mientras está abierta.</span></p>
@@ -551,6 +547,7 @@ async function conexion() {
     ${avs.map(a => `<tr><td class="tiny">${fecha(a.recibido_ts)}</td><td>${esc(a.evento)} ${a.recurso_id ? '<span class="mut">' + esc(a.recurso_id) + '</span>' : ''}</td>
     <td><span class="tag ${a.estado === 'hecho' ? 'ok' : a.estado === 'ignorado' ? '' : 'warn'}">${esc(a.estado)}</span>${a.ultimo_error ? `<div class="tiny mut">${esc(a.ultimo_error)}</div>` : ''}</td>
     <td>${a.estado === 'error' ? `<button class="small" data-re="${a.id}">Reintentar</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no llegó ningún aviso.</p>'}</div>`}`;
+  if (window.ojo) window.ojo.controles($('#vista'));
   const on = (id, fn) => { const b = $(id); if (b) b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { fallo(e); } b.disabled = false; }; };
   on('#bInstalar', async () => { const r = await api('/api/instalar', 'POST'); if (e.con_avisos) { location.href = r.url; return; } window.open(r.url, '_blank', 'noopener'); $('#pegar').style.display = 'block'; });
   on('#bCodigo', async () => { const r = await api('/api/instalar/codigo', 'POST', { codigo: $('#codigo').value.trim() }); S.productos = null; toast(r.mensaje); conexion(); });
@@ -559,7 +556,7 @@ async function conexion() {
   on('#bTraerDesde', () => { const v = $('#desdeF').value; if (!v) return toast('Elegí una fecha'); return traer(+new Date(v + 'T00:00')); });
   on('#bImportar', async () => { const r = await api('/api/productos/importar', 'POST'); S.productos = null; toast(`Listo: ${r.nuevos} nuevos, ${r.actualizados} actualizados`); });
   on('#bRevisar', async () => { const r = await api('/api/revisar-conexion', 'POST'); toast(`Conexión bien. Avisos: ${r.avisos.join(', ') || 'falta URL pública'}. Stock enviado: ${r.enviados}`); });
-  on('#bSimular', async () => { const r = await api('/api/simular-pedido', 'POST'); S.productos = null; toast('Venta de prueba registrada (N° ' + r.venta_id + '). Mirala en Ventas.'); });
+  on('#bSimular', async () => { const r = await api('/api/simular-pedido', 'POST'); S.productos = null; toast('Venta de prueba registrada (N° ' + r.venta_id + '). Mirala en Ventas.'); vigilar(); });
   on('#bDif', async () => {
     const d = await api('/api/diferencias');
     $('#dif').innerHTML = d.length ? `<p><b>${d.length} producto(s) con stock distinto</b></p><table><thead><tr><th>Producto</th><th class="r">Acá</th><th class="r">Tiendanube</th></tr></thead><tbody>${d.map(x => `<tr><td>${esc(x.nombre)}</td><td class="r">${fq(x.aca)}</td><td class="r">${esc(x.tiendanube ?? 'sin límite')}</td></tr>`).join('')}</tbody></table>
@@ -569,7 +566,32 @@ async function conexion() {
   document.querySelectorAll('[data-re]').forEach(b => b.onclick = async () => { try { await api(`/api/avisos/${b.dataset.re}/reintentar`, 'POST'); render(); } catch (e) { fallo(e); } });
 }
 
+// ---------- El ojo mira la tienda: ventas nuevas, récords, poco stock y horas sin vender
+const VIG = { ultId: null };
+async function vigilar() {
+  if (!S.token || !window.ojo) return;
+  try {
+    const [e, vs] = await Promise.all([api('/api/estado?tz=' + TZ), api('/api/ventas?limite=1000')]);
+    const ok = vs.filter(v => !v.anulada), maxId = vs.reduce((a, v) => Math.max(a, v.id), 0);
+    if (VIG.ultId !== null && maxId > VIG.ultId) {
+      const nuevas = ok.filter(v => v.id > VIG.ultId);
+      if (nuevas.length) window.ojo.venta(nuevas.reduce((a, v) => a + v.total, 0));
+    }
+    VIG.ultId = maxId;
+    window.ojo.tienda({ stockBajo: e.stock_bajo || 0, sinVentasMin: ok.length ? (Date.now() - ok[0].ts) / 60000 : 0 });
+    // récord: el día (o el mes) de hoy supera a todos los anteriores que hay guardados. Se festeja una vez.
+    const d = new Date(), kDia = d.toDateString(), kMes = d.getFullYear() + '-' + d.getMonth(), dias = {}, meses = {};
+    for (const v of ok) { const x = new Date(v.ts), kd = x.toDateString(), km = x.getFullYear() + '-' + x.getMonth(); dias[kd] = (dias[kd] || 0) + v.total; meses[km] = (meses[km] || 0) + v.total; }
+    const mejor = (o, k) => Math.max(0, ...Object.entries(o).filter(([x]) => x !== k).map(([, t]) => t));
+    const ya = k => { try { return localStorage.getItem('ojo-record-' + k); } catch (er) { return null; } };
+    const marcar = (k, v) => { try { localStorage.setItem('ojo-record-' + k, v); } catch (er) {} };
+    if (Object.keys(meses).length > 1 && (meses[kMes] || 0) > mejor(meses, kMes) && ya('mes') !== kMes) { marcar('mes', kMes); window.ojo.record('mes'); }
+    else if (Object.keys(dias).length > 3 && (dias[kDia] || 0) > mejor(dias, kDia) && ya('dia') !== kDia) { marcar('dia', kDia); window.ojo.record('dia'); }
+  } catch (er) {}
+}
 render();
+vigilar();
+setInterval(vigilar, 60000);
 </script>
 <script>
 /* I SEE YOU: el ojo de fondo del panel.
@@ -612,7 +634,8 @@ render();
   const IRIS = {
     ambar: { stops: ['#0b0906', '#3a2510', '#8a5a22', '#c89a52', '#e2c27f', '#9b6a2c', '#1a1209'], rayos: ['#f0d59a', '#b47a33', '#6b4419'] },
     celeste: { stops: ['#071820', '#1d5870', '#4f97b2', '#a7d3e0', '#d0e6ea', '#c3843f', '#0b0d10'], rayos: ['#dff4fa', '#7fbcd3', '#d49a55'] },
-    rojo: { stops: ['#100304', '#4a0a0f', '#a3141d', '#e8464d', '#ff9a8a', '#7a0d12', '#120203'], rayos: ['#ffc2b8', '#ff5a5f', '#7a0d12'] }
+    rojo: { stops: ['#100304', '#4a0a0f', '#a3141d', '#e8464d', '#ff9a8a', '#7a0d12', '#120203'], rayos: ['#ffc2b8', '#ff5a5f', '#7a0d12'] },
+    oro: { stops: ['#120c02', '#5a3d06', '#c8921a', '#ffd76a', '#fff2b8', '#b37a12', '#160e02'], rayos: ['#fff6c8', '#ffcc4d', '#8a5a0c'] }
   };
   let iris = 'ambar';
 
@@ -641,7 +664,7 @@ render();
 
   // ---------- pestañeos y contador
   let cuenta = 0; try { cuenta = +localStorage.getItem('ojo-pestaneos') || 0; } catch (e) {}
-  const pintarCuenta = () => { if (hud) hud.textContent = `👁 ${cuenta.toLocaleString('es-AR')} · próximo reflejo en ${(CADA - cuenta % CADA).toLocaleString('es-AR')}`; };
+  const pintarCuenta = () => { document.querySelectorAll('[data-ojo-cuenta]').forEach(s => { s.textContent = cuenta.toLocaleString('es-AR'); }); if (hud) hud.textContent = `👁 ${cuenta.toLocaleString('es-AR')} · próximo reflejo en ${(CADA - cuenta % CADA).toLocaleString('es-AR')}`; };
   pintarCuenta();
   let parpadeo = null, proxParpadeo = 0, apertura = null;
   function pestanear(t, rapido) {
@@ -677,22 +700,50 @@ render();
     enojo:     { dur: 2400, txt: 'no lo toques' },
     ofendido:  { dur: 5200, txt: 'se ofendió' },
     sorpresa:  { dur: 1300, txt: '¡novedad!' },
-    espiada:   { dur: 2600, txt: 'espió un ratito' }
+    espiada:   { dur: 2600, txt: 'espió un ratito' },
+    venta:     { dur: 6000, txt: '' },
+    record:    { dur: 8000, txt: '' },
+    stock:     { dur: 3200, txt: 'mira el stock que se acaba' }
   };
   const AZAR = ['susto', 'sueno', 'glitch', 'vuelta', 'espia', 'latido', 'color', 'bizco'];
+  const AZAR_NOCHE = ['espia', 'espia', 'vuelta', 'susto', 'glitch', 'latido', 'bizco'];
+  // lo que el ojo sabe de la tienda (se lo cuenta el panel con window.ojo.tienda)
+  const T = { stockBajo: 0, sinVentasMin: 0 };
+  const esNoche = () => { const hr = new Date().getHours(); return hr >= 22 || hr < 6; };
+  const dormido = () => T.sinVentasMin > 180;   // más de 3 horas sin vender
+  function elegirEvento() {
+    if (cerrado) return 'espiada';
+    if (T.stockBajo && Math.random() < .3) return 'stock';
+    if (dormido() && Math.random() < .45) return 'sueno';
+    const lista = esNoche() ? AZAR_NOCHE : AZAR;
+    return lista[Math.floor(Math.random() * lista.length)];
+  }
+  let textoReflejo = '', textoReflejo2 = '';
+  const pesos = n => '$ ' + Math.round(n).toLocaleString('es-AR');
   let ev = null, proxEvento = 0, escena = 0, msjHasta = 0;
-  function evento(k) {
-    const d = EVENTOS[k]; if (!d || (ev && ev.k === 'reflejo')) return;
+  function evento(k, dato) {
+    const d = EVENTOS[k]; if (!d || (ev && ['reflejo', 'record'].includes(ev.k) && k !== 'record')) return;
     const t = performance.now();
     ev = { k, t0: t, dur: d.dur };
     if (k === 'reflejo') escena = Math.floor(Math.random() * ESCENAS.length);
     if (k === 'color') ev.iris = iris === 'ambar' ? (Math.random() < .5 ? 'celeste' : 'rojo') : 'ambar';
+    if (k === 'venta') { textoReflejo = '+ ' + pesos(dato || 0); textoReflejo2 = ''; decir('venta nueva: ' + pesos(dato || 0)); latidoRapido(4000); return; }
+    if (k === 'record') { textoReflejo = 'RÉCORD'; textoReflejo2 = dato === 'mes' ? 'del mes' : 'del día'; decir('¡récord ' + textoReflejo2 + '!'); latidoRapido(7000); return; }
+    if (k === 'susto') latidoRapido(2500);
     decir(k === 'reflejo' ? `pestañeo ${cuenta.toLocaleString('es-AR')}: mirá el reflejo` : d.txt);
     if (quieto) { ev = null; }
   }
   function decir(t) { if (hudMsj) { hudMsj.textContent = t ? '> ' + t : ''; msjHasta = performance.now() + 3200; } }
 
   // ---------- lo que se ve en el reflejo de la pupila (P = radio de la pupila)
+  function escenaTexto(c, P, p) {
+    c.fillStyle = '#071a14'; c.fillRect(-P, -P, 2 * P, 2 * P);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f4fff6';
+    let s = P * .5; c.font = `700 ${s}px "Amatic SC", ui-monospace, monospace`;
+    const ancho = c.measureText(textoReflejo).width; if (ancho > P * 1.6) { s *= P * 1.6 / ancho; c.font = `700 ${s}px "Amatic SC", ui-monospace, monospace`; }
+    c.fillText(textoReflejo, 0, textoReflejo2 ? -P * .12 : 0);
+    if (textoReflejo2) { c.font = `700 ${P * .28}px "Amatic SC", ui-monospace, monospace`; c.fillText(textoReflejo2, 0, P * .32); }
+  }
   const ESCENAS = [
     function pasillo(c, P, p) {
       c.fillStyle = '#0d2430'; c.fillRect(-P, -P, 2 * P, 2 * P);
@@ -806,7 +857,7 @@ render();
     c.fillStyle = g; c.beginPath(); c.arc(ix, iy, PR * 1.08, 0, 7); c.fill();
     if (m.reflejo > 0) {
       c.save(); c.beginPath(); c.arc(ix, iy, PR * .97, 0, 7); c.clip(); c.translate(ix, iy);
-      c.globalAlpha = m.reflejo * (.82 + .18 * Math.random()); ESCENAS[escena](c, PR, m.avance); c.restore(); c.globalAlpha = 1;
+      c.globalAlpha = m.reflejo * (.82 + .18 * Math.random()); (m.texto ? escenaTexto : ESCENAS[escena])(c, PR, m.avance); c.restore(); c.globalAlpha = 1;
     }
     // brillos
     c.fillStyle = 'rgba(255,255,255,.9)';
@@ -849,8 +900,10 @@ render();
   let ultimoLetras = 0;
   function dibujar(t) {
     // valores de base y lo que cambia el evento activo
-    const m = { espia: 0, cierre: valorParpadeo(t), sacudon: 0, rojo: 0, reflejo: 0, avance: 0, bizco: 0, iris2: null, mezcla: 0, glitch: 0 };
+    const m = { espia: 0, cierre: valorParpadeo(t), sacudon: 0, rojo: T.stockBajo ? .28 : 0, reflejo: 0, avance: 0, bizco: 0, iris2: null, mezcla: 0, glitch: 0, texto: false };
+    if (dormido() && modo === 'panel') m.cierre = Math.max(m.cierre, .28 + .04 * Math.sin(t / 900));
     let pupObj = Date.now() - raton.t < 600 ? .36 : .44, mira = null;
+    if (latidoHasta > Date.now() || sonido) pupObj *= 1 + .05 * golpe(t);
     if (ev) {
       const p = (t - ev.t0) / ev.dur, e = env(p);
       if (p >= 1) { if (ev.k === 'color') iris = ev.iris; ev = null; }
@@ -868,6 +921,13 @@ render();
         case 'ofendido': m.cierre = Math.max(m.cierre, p < .85 ? suave(cl(p / .1, 0, 1)) : 1 - suave((p - .85) / .15)); m.rojo = .4 * e; break;
         case 'sorpresa': m.cierre -= .2 * e; pupObj = .3; break;
         case 'espiada': m.espia = .48 * e; mira = p < .5 ? [-.6, .1] : [.5, .1]; break;
+        case 'venta': m.reflejo = env(p, .1); m.texto = true; pupObj = .7; mira = [0, 0]; m.cierre -= .15 * e; m.rojo = 0; break;
+        case 'record': m.reflejo = env(p, .08); m.texto = true; pupObj = .72; mira = [0, 0]; m.cierre -= .28 * e; m.iris2 = 'oro'; m.mezcla = e; m.sacudon = 1.5 * e;
+          m.glitch = (p > .05 && p < .1) || (p > .9 && p < .94) ? 1 : 0; m.rojo = 0; break;
+        case 'stock': { const el = document.querySelector('[data-ojo="stock"]'); m.rojo = .3 + .4 * e;
+          if (el && el.offsetParent) { const b = el.getBoundingClientRect(); mira = [cl((b.left + b.width * .3 - E.cx) / (w * .45), -1, 1), cl((b.top + b.height / 2 - E.cy) / (h * .45), -1, 1)]; }
+          else mira = [-.8, .6];
+          m.cierre = Math.max(m.cierre, .3 * e); pupObj = .32; break; }
       }
     }
     E.cerr = lerp(E.cerr, cerrado && modo === 'panel' ? 1 : 0, quieto ? 1 : .05);
@@ -875,7 +935,7 @@ render();
     // a dónde mira
     if (mira) { E.tx = mira[0]; E.ty = mira[1]; }
     else if (Date.now() - raton.t < 4000) { E.tx = cl((raton.x - E.cx) / (w * .45), -1, 1); E.ty = cl((raton.y - E.cy) / (h * .45), -1, 1); }
-    else if (t > proxMirada) { E.tx = rnd(-.7, .7); E.ty = rnd(-.5, .5); proxMirada = t + rnd(900, 3200); }
+    else if (t > proxMirada) { E.tx = rnd(-.7, .7); E.ty = rnd(-.5, .5); proxMirada = t + (esNoche() ? rnd(350, 1300) : rnd(900, 3200)); }
     E.ox = lerp(E.ox, E.tx + Math.sin(t / 530) * .012 + Math.sin(t / 211) * .006, .14); E.oy = lerp(E.oy, E.ty + Math.cos(t / 470) * .01, .14);
     E.pup = lerp(E.pup, pupObj * (1 + .04 * Math.sin(t / 1300)), .08);
     const o = objetivo(), f = quieto ? 1 : .06; E.cx = lerp(E.cx, o.cx, f); E.cy = lerp(E.cy, o.cy, f); E.W = lerp(E.W, o.W, f);
@@ -886,13 +946,14 @@ render();
     gx.globalCompositeOperation = 'source-in'; gx.drawImage(SC, 0, 0);
     gx.globalCompositeOperation = 'source-over';
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, w, h);
-    ctx.globalAlpha = .2; ctx.drawImage(SC, 0, 0); ctx.globalAlpha = 1;
+    const noche = esNoche() ? .6 : 1;
+    ctx.globalAlpha = .2 * noche; ctx.drawImage(SC, 0, 0); ctx.globalAlpha = 1;
     if (m.glitch > 0) {
       for (let y = 0; y < h; y += 24) { const d = Math.random() < .35 ? rnd(-40, 40) * m.glitch : 0; ctx.drawImage(GC, 0, y, w, 24, d, y, w, 24); }
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45 * m.glitch; ctx.drawImage(GC, 6, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     } else {
       ctx.drawImage(GC, 0, 0);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .42; ctx.drawImage(GC, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .42 * noche * noche; ctx.drawImage(GC, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
   }
 
@@ -901,7 +962,8 @@ render();
     requestAnimationFrame(bucle);
     if (modo === 'panel' && (cuadro++ & 1)) return;   // en el panel alcanza con 30 cuadros por segundo
     if (!cerrado && !parpadeo && !apertura && t > proxParpadeo) pestanear(t);
-    if (!ev && t > proxEvento) { if (proxEvento) evento(cerrado ? 'espiada' : AZAR[Math.floor(Math.random() * AZAR.length)]); proxEvento = t + rnd(20000, 45000); }
+    if (!ev && t > proxEvento) { if (proxEvento) evento(elegirEvento()); proxEvento = t + (esNoche() ? rnd(12000, 26000) : rnd(20000, 45000)); }
+    if (sonido || latidoHasta > Date.now()) latir(t);
     if (msjHasta && t > msjHasta) { hudMsj.textContent = ''; msjHasta = 0; }
     dibujar(t);
   }
@@ -954,19 +1016,38 @@ render();
     if (tecleado.endsWith('glitch')) { ev = null; evento('glitch'); }
   });
 
-  // ---------- ojo abierto (todo flota) o cerrado (vuelve la estructura); se guarda en este navegador
-  const IC_OJO = {
-    abierto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-    cerrado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10s3.6 5.5 10 5.5S22 10 22 10"/><path d="m5 13.5-1.5 2M9 15.2l-.6 2.3M15 15.2l.6 2.3M19 13.5l1.5 2"/></svg>'
-  };
-  let botonOjo = null;
+  // ---------- latido con sonido (opcional, apagado de entrada). Se arma con Web Audio, sin archivos.
+  let sonido = false; try { sonido = localStorage.getItem('ojo-sonido') === 'si'; } catch (e) {}
+  let audio = null, proxLatido = 0, latidoHasta = 0, ultimoGolpe = -1e9;
+  const latidoRapido = ms => { latidoHasta = Date.now() + ms; };
+  const golpe = t => { const d = (t - ultimoGolpe) / 1000; return d < 0 ? 0 : Math.exp(-d * 9); };
+  function prenderAudio() {
+    if (!audio) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; audio = new A(); }
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  }
+  function tum(cuando, fuerza) {
+    const a = audio, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+    o.type = 'sine'; o.frequency.setValueAtTime(62, cuando); o.frequency.exponentialRampToValueAtTime(38, cuando + .16);
+    lp.type = 'lowpass'; lp.frequency.value = 180;
+    g.gain.setValueAtTime(.0001, cuando); g.gain.exponentialRampToValueAtTime(.55 * fuerza, cuando + .015); g.gain.exponentialRampToValueAtTime(.0001, cuando + .22);
+    o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(cuando); o.stop(cuando + .25);
+  }
+  function latir(t) {
+    if (t < proxLatido) return;
+    const rapido = latidoHasta > Date.now(), bpm = rapido ? 118 : esNoche() ? 68 : 58;
+    proxLatido = t + 60000 / bpm; ultimoGolpe = t;
+    if (sonido && audio && audio.state === 'running') { const c = audio.currentTime + .02; tum(c, rapido ? 1 : .7); tum(c + .27, rapido ? .7 : .45); }
+  }
+  addEventListener('pointerdown', () => { if (sonido) prenderAudio(); });
+  addEventListener('keydown', () => { if (sonido) prenderAudio(); });
+
+  // ---------- ojo abierto (todo flota) o cerrado (vuelve la estructura) y sonido: se eligen en Conexión
   function pintarModo() {
     document.body.classList.toggle('ojo-cerrado', cerrado);
-    document.querySelectorAll('#ojoModo button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.modo === 'cerrado') === cerrado)));
-    if (botonOjo && botonOjo.isConnected) {
-      botonOjo.innerHTML = cerrado ? IC_OJO.cerrado + 'Ojo cerrado' : IC_OJO.abierto + 'Ojo abierto';
-      botonOjo.title = cerrado ? 'Abrir el ojo (las cosas vuelven a flotar)' : 'Cerrar el ojo (se ve la estructura del panel)';
-    }
+    document.querySelectorAll('[data-ojo-modo]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ojoModo === 'cerrado') === cerrado)));
+    document.querySelectorAll('[data-ojo-sonido]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ojoSonido === 'si') === sonido)));
+    document.querySelectorAll('[data-ojo-cuenta]').forEach(s => { s.textContent = cuenta.toLocaleString('es-AR'); });
     if (quieto) dibujar(performance.now());
   }
   function ponerCerrado(v) {
@@ -974,10 +1055,26 @@ render();
     if (!cerrado) { ev = null; decir('volvió a mirar'); } else decir('cerró el ojo');
     pintarModo();
   }
-  document.querySelectorAll('#ojoModo button').forEach(b => b.onclick = () => ponerCerrado(b.dataset.modo === 'cerrado'));
-  window.ojo = { evento, cuenta: () => cuenta, cerrar: ponerCerrado, boton: b => { botonOjo = b; b.onclick = () => ponerCerrado(!cerrado); pintarModo(); } };
+  function ponerSonido(v) {
+    sonido = !!v; try { localStorage.setItem('ojo-sonido', sonido ? 'si' : 'no'); } catch (e) {}
+    if (sonido) prenderAudio();
+    decir(sonido ? 'se escucha el latido' : 'latido en silencio');
+    pintarModo();
+  }
+  // el panel arma los botones (en Conexión) y llama a esto para que funcionen
+  function controles(raiz) {
+    raiz.querySelectorAll('[data-ojo-modo]').forEach(b => b.onclick = () => ponerCerrado(b.dataset.ojoModo === 'cerrado'));
+    raiz.querySelectorAll('[data-ojo-sonido]').forEach(b => b.onclick = () => ponerSonido(b.dataset.ojoSonido === 'si'));
+    pintarModo();
+  }
+  // lo que pasa en la tienda: ventas nuevas, récords, poco stock, horas sin vender
+  function tienda(d) {
+    if (d.stockBajo !== undefined) T.stockBajo = d.stockBajo;
+    if (d.sinVentasMin !== undefined) T.sinVentasMin = d.sinVentasMin;
+  }
+  window.ojo = { evento, cuenta: () => cuenta, cerrar: ponerCerrado, sonido: ponerSonido, controles, tienda,
+    venta: monto => { ev = null; evento('venta', monto); }, record: cual => { ev = null; evento('record', cual); } };
   pintarModo();
-  if (document.getElementById('bOjo')) window.ojo.boton(document.getElementById('bOjo'));
   addEventListener('resize', medir);
   medir();
   if (modo === 'intro') { E.cierre = 1; apertura = { t0: performance.now() + 500, dur: 1100 }; proxParpadeo = performance.now() + 4500; }
