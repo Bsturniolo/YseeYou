@@ -22,7 +22,7 @@
   ];
   const productos = BASE.map(([nombre, sku, precio, costo, stock, minimo], i) => ({
     id: i + 1, nombre, sku, codigo_barras: '', precio, costo, stock, minimo, controla_stock: sku === 'STK-REF' ? 0 : 1,
-    tn_producto_id: 1000 + i, tn_variante_id: sku === 'LAMP-LED' ? null : 5000 + i, sincronizado: 1, activo: 1, modificado: ahora,
+    tn_producto_id: 1000 + i, tn_variante_id: sku === 'LAMP-LED' ? null : 5000 + i, sincronizado: 1, activo: 1, modificado: ahora, ejemplo: 1,
   }));
   const prod = id => productos.find(p => p.id === id);
 
@@ -70,14 +70,14 @@
       };
       ventas.push({ id, ts, origen, pedido_tn_id: 900000 + id, pedido_numero: numero, items, subtotal, envio, descuento: 0, total: subtotal + envio,
         costo: r2(costo), medio_pago: 'Mercado Pago', cliente: { nombre, email: mail + '@ejemplo.com', telefono: tel, documento: '', ciudad, provincia: 'Mendoza' },
-        revisar: 0, anulada: 0, anulada_ts: null, detalle: det, envio_costo: det.envio.costo_tienda });
+        revisar: 0, anulada: 0, anulada_ts: null, detalle: det, envio_costo: det.envio.costo_tienda, ejemplo: 1 });
       items.forEach(i => mover(prod(i.producto_id), -i.cantidad, 'Venta web', 'Pedido #' + numero, ts, id));
     } else {
       const conCliente = rnd() < .6, descuento = rnd() < .2 ? 1000 : 0;
       ventas.push({ id, ts, origen, pedido_tn_id: null, pedido_numero: '', items, subtotal, envio: 0, descuento, total: Math.max(subtotal - descuento, 0),
         costo: r2(costo), medio_pago: elegir(['Efectivo', 'Transferencia', 'Transferencia', 'Mercado Pago']),
         cliente: conCliente ? { nombre, telefono: tel, email: '' } : { nombre: '', telefono: '', email: '' },
-        revisar: 0, anulada: 0, anulada_ts: null, detalle: { nota_tienda: elegir(['', '', 'Pidió por WhatsApp', 'Retiró en mano']) }, envio_costo: 0 });
+        revisar: 0, anulada: 0, anulada_ts: null, detalle: { nota_tienda: elegir(['', '', 'Pidió por WhatsApp', 'Retiró en mano']) }, envio_costo: 0, ejemplo: 1 });
       items.forEach(i => mover(prod(i.producto_id), -i.cantidad, 'Venta mostrador', 'Venta ' + id, ts, id));
     }
   }
@@ -124,7 +124,7 @@
     [{ producto_id: 1, nombre: productos[0].nombre, cantidad: 12, costo_unitario: 27000 }, { producto_id: 9, nombre: productos[8].nombre, cantidad: 40, costo_unitario: 5400 }]);
   gasto(mes(0) + 3 * DIA, 'compra', 'Mercadería', 'Proveedor fundas', 96000,
     [{ producto_id: 7, nombre: productos[6].nombre, cantidad: 60, costo_unitario: 1600 }]);
-  plata.forEach(m => { if (m.ts > ahora) m.ts = ahora - 2 * 36e5; });
+  plata.forEach(m => { if (m.ts > ahora) m.ts = ahora - 2 * 36e5; m.ejemplo = 1; });
 
   // ---------- avisos de Tiendanube
   ventas.filter(v => v.origen === 'web').slice(-6).forEach(v => avisos.push({ id: avisos.length + 1, recibido_ts: v.ts + 2000, evento: 'order/paid', recurso_id: v.pedido_tn_id, cuerpo: '{}', estado: 'hecho', intentos: 1, ultimo_error: '', procesado_ts: v.ts + 3000 }));
@@ -137,6 +137,8 @@
   const copia = x => JSON.parse(JSON.stringify(x));
   let ultimaTraida = ahora - 4 * 6e4;
 
+  const cuentaEj = () => ({ productos: productos.filter(p => p.ejemplo).length, ventas: ventas.filter(v => v.ejemplo).length, plata: plata.filter(m => m.ejemplo).length });
+  const quitar = (a, f) => { for (let i = a.length - 1; i >= 0; i--) if (f(a[i])) a.splice(i, 1); };
   function estado(tz) {
     const local = new Date(ahora + tz * 6e4), hoy = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - tz * 6e4;
     const mesIni = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - tz * 6e4;
@@ -145,7 +147,7 @@
       error_traer: '', con_avisos: false, traer_cada_min: 2, hoy: totales(hoy), mes: totales(mesIni),
       stock_bajo: productos.filter(p => p.activo && p.controla_stock && p.stock <= p.minimo).length,
       sin_sincronizar: productos.filter(p => !p.sincronizado && p.tn_variante_id).length,
-      ventas_revisar: activas().filter(v => v.revisar).length, avisos_error: 0,
+      ventas_revisar: activas().filter(v => v.revisar).length, avisos_error: 0, ejemplo: cuentaEj(),
     };
   }
   function balance(desde, hasta, tz) {
@@ -242,6 +244,15 @@
         const x = plata.find(y => y.id === +m[1]); if (!x) return error(404, 'No existe ese movimiento'); if (x.anulado) return error(409, 'Ya estaba anulado');
         x.anulado = 1; x.items.forEach(i => mover(prod(i.producto_id), -i.cantidad, 'Anulación', 'Anula compra ' + x.id, Date.now())); return x;
       }
+      if (ruta === '/api/ejemplo/borrar') {
+        const antes = cuentaEj(), ids = new Set(productos.filter(p => p.ejemplo).map(p => p.id));
+        const fuera = v => v.ejemplo || v.items.some(i => ids.has(i.producto_id)), vids = new Set(ventas.filter(fuera).map(v => v.id));
+        quitar(ventas, fuera); quitar(movimientos, x => ids.has(x.producto_id) || vids.has(x.venta_id)); quitar(plata, x => x.ejemplo); quitar(productos, p => p.ejemplo); avisos.length = 0;
+        return antes;
+      }
+      // En la demo no hay servidor que los vuelva a armar: se recarga la página y vuelven.
+      if (ruta === '/api/ejemplo/cargar') { setTimeout(() => location.reload(), 600); return cuentaEj(); }
+      if (ruta === '/api/simular-pedido' && !productos.some(p => p.controla_stock)) return error(409, 'Primero tiene que haber productos');
       if (ruta === '/api/simular-pedido') { nuevaVenta(Date.now(), 'web'); return { venta_id: ventas.length, repetido: false, revisar: false, historica: false }; }
       if (ruta === '/api/traer-pedidos') { ultimaTraida = Date.now(); return { ok: true, nuevas: 0, anuladas: 0 }; }
       if (ruta === '/api/sincronizar') { const n = productos.filter(p => !p.sincronizado).length; productos.forEach(p => { p.sincronizado = 1; }); return { enviados: n, errores: 0 }; }
@@ -255,7 +266,7 @@
 
   // El panel usa fetch('/api/...'): acá se contesta sin salir a internet.
   // Para ver al ojo reaccionar: de vez en cuando entra una venta web inventada (cada 3 a 6 minutos).
-  const ventaSola = () => setTimeout(() => { nuevaVenta(Date.now(), 'web'); ventaSola(); }, (3 + Math.random() * 3) * 60000);
+  const ventaSola = () => setTimeout(() => { if (productos.some(p => p.controla_stock)) nuevaVenta(Date.now(), 'web'); ventaSola(); }, (3 + Math.random() * 3) * 60000);
   ventaSola();
   const fetchReal = window.fetch.bind(window);
   window.fetch = async (url, op = {}) => {

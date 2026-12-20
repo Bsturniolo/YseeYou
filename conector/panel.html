@@ -155,14 +155,15 @@
   }
   /* ---------- letras rayadas a mano, como el ojo: Amatic SC + un temblor (filtro #rayado) en lo grande */
   /* Amatic es angosta y bajita: todo el contenido se agranda parejo */
-  main { zoom:1.3; max-width:calc(1240px / 1.3); } #toast { zoom:1.3; }
-  body { font-weight:700; letter-spacing:.02em; }
+  main { zoom:1.4; max-width:calc(1240px / 1.4); } #toast { zoom:1.4; }
+  body { font-weight:700; letter-spacing:.035em; --mut:#c3c8d2; }
+  .card { text-shadow:0 0 4px #000, 0 0 10px #000, 0 1px 16px #000, 0 0 2px #000; }
   #arriba { display:none !important; }
   #lado { justify-content:center; }
   #nav { gap:clamp(14px, 3.2vw, 46px); margin:0; }
   #nav a { font-size:27px; padding:6px 2px; letter-spacing:.05em; filter:url(#rayado); }
   #nav a.on { color:#fff; text-shadow:0 0 16px color-mix(in srgb, var(--acc) 80%, transparent), 0 1px 10px #000; }
-  .stat b, h2, #iTitulo { filter:url(#rayado); text-shadow:.8px .4px 0 rgba(255,255,255,.28), -.7px -.5px 0 rgba(255,255,255,.2), 0 0 10px #000, 0 1px 14px #000; }
+  .stat b, h2, #iTitulo { filter:url(#rayado); text-shadow:.6px .3px 0 rgba(255,255,255,.18), -.5px -.4px 0 rgba(255,255,255,.12), 0 0 10px #000, 0 1px 14px #000; }
   .stat b { font-size:36px; font-weight:700; letter-spacing:.02em; }
   h2 { font-size:22px; font-weight:700; letter-spacing:.03em; }
   .stat > small:first-child { font-size:12px; letter-spacing:.12em; }
@@ -178,12 +179,12 @@
   @media (max-width:860px) {
     #nav { gap:0; width:100%; justify-content:space-between; overflow-x:auto; }
     #nav a { font-size:19px; padding:6px 4px; flex:none; }
-    .stat b { font-size:27px; } main { zoom:1.12; max-width:none; }
+    .stat b { font-size:27px; } main { zoom:1.2; max-width:none; }
   }
 </style>
 </head>
 <body class="en-intro">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rayado"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rayado"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.3"/></filter></svg>
 <canvas id="ojo" aria-hidden="true"></canvas>
 <div id="intro" role="dialog" aria-label="Bienvenida">
   <div><h1 id="iTitulo">I SEE YOU</h1><p id="iSub">panel de la tienda</p></div>
@@ -268,9 +269,9 @@ window.onhashchange = render;
 // ---------- Inicio
 async function inicio() {
   const [e, vs] = await Promise.all([api('/api/estado?tz=' + TZ), api('/api/ventas?limite=6')]);
-  const av = (tipo, txt, link, linkTxt, ojo) => `<li${ojo ? ` data-ojo="${ojo}"` : ''}><span class="ic tag ${tipo}" style="padding:0">${tipo === 'ok' ? '✓' : '!'}</span><span>${txt}</span>${link ? `<a href="${link}">${linkTxt}</a>` : ''}</li>`;
+  const av = (tipo, txt, link, linkTxt, ojo) => `<li${ojo ? ` data-ojo="${ojo}"` : ''}>${tipo ? `<span class="ic tag ${tipo}" style="padding:0">${tipo === 'ok' ? '✓' : '!'}</span>` : ''}<span>${txt}</span>${link ? `<a href="${link}">${linkTxt}</a>` : ''}</li>`;
   const alertas = [
-    !e.conectada && av('warn', 'La tienda todavía no está conectada.', '#conexion', 'Conectar'),
+    !e.conectada && av('', 'La tienda todavía no está conectada.', '#conexion', 'Conectar'),
     e.error_traer && av('bad', 'No se pudieron traer las últimas ventas de Tiendanube.', '#conexion', 'Ver'),
     e.ventas_revisar && av('warn', `${e.ventas_revisar} venta(s) web con productos que no se reconocieron por SKU.`, '#ventas', 'Revisar'),
     e.avisos_error && av('bad', `${e.avisos_error} aviso(s) de Tiendanube con problemas.`, '#conexion', 'Ver'),
@@ -345,7 +346,7 @@ async function productos() {
   $('#vista').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Productos (${S.productos.length})</h2>
     <input id="buscar" placeholder="Buscar por nombre o SKU" style="max-width:280px" value="${esc(q)}"></div>
     ${lista.length ? `<div class="tablebox"><table><thead><tr><th>Producto</th><th>SKU</th><th class="r">Precio</th><th class="r">Costo</th><th class="r">Stock</th><th></th></tr></thead><tbody>
-    ${lista.map(p => `<tr><td>${esc(p.nombre)}${p.tn_variante_id ? '' : ' <span class="tag">solo acá</span>'}${p.sincronizado || !p.tn_variante_id ? '' : ' <span class="tag warn">falta mandar a Tiendanube</span>'}</td>
+    ${lista.map(p => `<tr><td>${esc(p.nombre)}${p.tn_variante_id || p.ejemplo ? '' : ' <span class="tag">solo acá</span>'}${p.sincronizado || !p.tn_variante_id ? '' : ' <span class="tag warn">falta mandar a Tiendanube</span>'}</td>
       <td class="tiny">${esc(p.sku) || '<span class="tag warn">sin SKU</span>'}</td><td class="r">${fmt(p.precio)}</td>
       <td class="r">${p.costo ? fmt(p.costo) : '<span class="tag warn">cargar</span>'}</td>
       <td class="r">${p.controla_stock ? (p.stock <= p.minimo ? `<span class="tag bad">${fq(p.stock)}</span>` : fq(p.stock)) : '<span class="tag">sin límite</span>'}</td>
@@ -518,6 +519,7 @@ async function clientes() {
 // ---------- Conexión con Tiendanube
 async function conexion() {
   const [e, avs] = await Promise.all([api('/api/estado?tz=' + TZ), api('/api/avisos?limite=30')]);
+  const ej = e.ejemplo || {}, hayEj = !!(ej.productos || ej.ventas || ej.plata);
   const hace = ms => { if (!ms) return 'nunca'; const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : fecha(ms); };
   $('#vista').innerHTML = `<div class="card ojo-ajustes"><h2>El ojo</h2>
     <div class="ojo-fila"><span class="mut">Ojo</span><button type="button" data-ojo-modo="abierto">abierto</button><button type="button" data-ojo-modo="cerrado">cerrado</button><span class="tiny mut">Cerrado: se ve el marco de las cosas.</span></div>
@@ -543,6 +545,12 @@ async function conexion() {
       <div class="row" style="margin-top:8px"><input type="date" id="desdeF" style="width:auto"><button id="bTraerDesde">Traer</button></div>
       <p class="tiny mut">Las ventas de antes de conectar la tienda se cargan para los reportes, pero no tocan el stock (Tiendanube ya las tenía descontadas).</p></details>` : ''}
     <div id="dif" style="margin-top:12px"></div></div>
+  ${hayEj ? `<div class="card"><h2>Datos de ejemplo</h2>
+    <p>El panel está mostrando ${ej.productos} productos, ${ej.ventas} ventas y ${ej.plata} gastos y compras inventados, para verlo andar mientras se configura la tienda. Mientras la app está prendida entra una venta de ejemplo cada pocos minutos, y cada día se renuevan las fechas.</p>
+    <p class="tiny mut">${e.conectada ? '' : 'Cuando conectes la tienda se sacan solos. '}También se sacan las ventas que hagas a mano con productos de ejemplo.</p>
+    <div class="row"><button id="bSacarEj">Sacar datos de ejemplo</button></div></div>`
+  : !e.conectada ? `<div class="card"><h2>Datos de ejemplo</h2><p class="mut">No hay datos de ejemplo cargados. Sirven para ver el panel andando mientras se configura la tienda.</p>
+    <div class="row"><button id="bCargarEj">Cargar datos de ejemplo</button></div></div>` : ''}
   ${!e.con_avisos && !avs.length ? '' : `<div class="card"><h2>Últimos avisos de Tiendanube</h2>${avs.length ? `<div class="tablebox"><table><thead><tr><th>Llegó</th><th>Aviso</th><th>Estado</th><th></th></tr></thead><tbody>
     ${avs.map(a => `<tr><td class="tiny">${fecha(a.recibido_ts)}</td><td>${esc(a.evento)} ${a.recurso_id ? '<span class="mut">' + esc(a.recurso_id) + '</span>' : ''}</td>
     <td><span class="tag ${a.estado === 'hecho' ? 'ok' : a.estado === 'ignorado' ? '' : 'warn'}">${esc(a.estado)}</span>${a.ultimo_error ? `<div class="tiny mut">${esc(a.ultimo_error)}</div>` : ''}</td>
@@ -556,6 +564,10 @@ async function conexion() {
   on('#bTraerDesde', () => { const v = $('#desdeF').value; if (!v) return toast('Elegí una fecha'); return traer(+new Date(v + 'T00:00')); });
   on('#bImportar', async () => { const r = await api('/api/productos/importar', 'POST'); S.productos = null; toast(`Listo: ${r.nuevos} nuevos, ${r.actualizados} actualizados`); });
   on('#bRevisar', async () => { const r = await api('/api/revisar-conexion', 'POST'); toast(`Conexión bien. Avisos: ${r.avisos.join(', ') || 'falta URL pública'}. Stock enviado: ${r.enviados}`); });
+  const trasEjemplo = msj => { S.productos = null; VIG.ultId = null; toast(msj); conexion(); vigilar(); };
+  on('#bSacarEj', async () => { const b = $('#bSacarEj'); if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = '¿Seguro? Tocá de nuevo para sacarlos'; return; }
+    await api('/api/ejemplo/borrar', 'POST'); trasEjemplo('Listo: se sacaron los datos de ejemplo'); });
+  on('#bCargarEj', async () => { await api('/api/ejemplo/cargar', 'POST'); trasEjemplo('Datos de ejemplo cargados'); });
   on('#bSimular', async () => { const r = await api('/api/simular-pedido', 'POST'); S.productos = null; toast('Venta de prueba registrada (N° ' + r.venta_id + '). Mirala en Ventas.'); vigilar(); });
   on('#bDif', async () => {
     const d = await api('/api/diferencias');

@@ -20,6 +20,7 @@ import json
 import logging
 import os
 import pathlib
+import random
 import secrets
 import threading
 import time
@@ -33,9 +34,11 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 try:  # funciona como paquete (tests) y como script (uvicorn app:app)
+    from . import ejemplo
     from . import tiendanube as tn
     from .base import Base, ahora_ms, fila
 except ImportError:  # pragma: no cover
+    import ejemplo
     import tiendanube as tn
     from base import Base, ahora_ms, fila
 
@@ -204,7 +207,7 @@ class Desde(BaseModel):
 def crear_app(ruta_base: str | None = None, *, admin_token: str | None = None, app_id: str | None = None,
               secreto_app: str | None = None, url_publica: str | None = None, contacto: str | None = None,
               tienda_esperada: str | None = None, http: httpx.Client | None = None,
-              tareas_de_fondo: bool = True) -> FastAPI:
+              tareas_de_fondo: bool = True, datos_ejemplo: bool | None = None) -> FastAPI:
     env = os.environ.get
     base = Base(ruta_base or env("CONECTOR_DB", "conector.db"))
     token = admin_token if admin_token is not None else env("ADMIN_TOKEN", "")
@@ -216,6 +219,14 @@ def crear_app(ruta_base: str | None = None, *, admin_token: str | None = None, a
     contacto = contacto if contacto is not None else env("TN_CONTACTO", "")
     tienda_esperada = tienda_esperada if tienda_esperada is not None else env("TN_TIENDA_ID", "")
     http = http or httpx.Client(timeout=20)
+    if datos_ejemplo is None:
+        datos_ejemplo = env("DATOS_EJEMPLO", "1").strip().lower() not in ("0", "no", "false", "")
+    # Datos de ejemplo: con la base vacía y sin tienda, el panel arranca con datos inventados para verlo andar.
+    if datos_ejemplo and not base.get("token"):
+        if not base.get("ejemplo") and not base.uno("SELECT 1 FROM productos") and not base.uno("SELECT 1 FROM ventas"):
+            ejemplo.cargar(base)
+        else:
+            ejemplo.renovar_si_hace_falta(base)
 
     app = FastAPI(title="Conector Tiendanube", docs_url=None, redoc_url=None)
     app.state.base = base
@@ -523,6 +534,9 @@ def crear_app(ruta_base: str | None = None, *, admin_token: str | None = None, a
         base.set("token", datos["token"])
         base.borrar("estado_instalacion")
         mensaje = "Tienda conectada."
+        if any(ejemplo.hay(base).values()):
+            ejemplo.borrar(base)
+            mensaje += " Se sacaron los datos de ejemplo."
         try:
             if url_pub.startswith("https://"):
                 api().registrar_avisos(url_pub + "/tiendanube/aviso")
@@ -623,7 +637,21 @@ def crear_app(ruta_base: str | None = None, *, admin_token: str | None = None, a
             "sin_sincronizar": base.uno("SELECT COUNT(*) n FROM productos WHERE sincronizado=0 AND tn_variante_id IS NOT NULL")["n"],
             "ventas_revisar": base.uno("SELECT COUNT(*) n FROM ventas WHERE revisar=1 AND anulada=0")["n"],
             "avisos_error": base.uno("SELECT COUNT(*) n FROM avisos WHERE estado IN ('error','pendiente') AND intentos > 0")["n"],
+            "ejemplo": ejemplo.hay(base),
         }
+
+    # ---------- datos de ejemplo (para ver el panel andando mientras se configura la tienda)
+    @app.post("/api/ejemplo/cargar", dependencies=[Depends(admin)])
+    def cargar_ejemplo():
+        if base.get("token"):
+            raise HTTPException(409, "Con la tienda conectada no se cargan datos de ejemplo")
+        if any(ejemplo.hay(base).values()):
+            ejemplo.borrar(base)
+        return ejemplo.cargar(base)
+
+    @app.post("/api/ejemplo/borrar", dependencies=[Depends(admin)])
+    def borrar_ejemplo():
+        return ejemplo.borrar(base)
 
     @app.get("/api/productos", dependencies=[Depends(admin)])
     def productos():
@@ -748,7 +776,6 @@ def crear_app(ruta_base: str | None = None, *, admin_token: str | None = None, a
         n = base.uno("SELECT COUNT(*) n FROM ventas WHERE pedido_tn_id < 0")["n"] + 1
         prods = [{"variant_id": p["tn_variante_id"], "sku": p["sku"], "name": p["nombre"], "quantity": 1, "price": p["precio"]} for p in ps]
         subtotal = sum(x["price"] for x in prods)
-        import random
         nombre, tel, ciudad = random.choice([("Ana Gómez", "2615551234", "Mendoza"), ("Juan Pérez", "2614449876", "Godoy Cruz"),
                                              ("Lucía Funes", "2616667788", "Luján de Cuyo")])
         envio = random.choice([0, 3500])
@@ -952,11 +979,17 @@ def crear_app(ruta_base: str | None = None, *, admin_token: str | None = None, a
 
         def ciclo():
             proxima_traida = 0.0  # la primera vez trae apenas arranca
+            proxima_ejemplo = time.monotonic() + random.uniform(120, 300)
             while True:
                 try:
                     if time.monotonic() >= proxima_traida:
                         traer_pedidos()
                         proxima_traida = time.monotonic() + SEGUNDOS_TRAER
+                    # Sin tienda y con datos de ejemplo, cada tanto "entra" una venta de ejemplo (el ojo reacciona).
+                    if time.monotonic() >= proxima_ejemplo:
+                        if not base.get("token") and base.get("ejemplo") == "cargado":
+                            ejemplo.venta_viva(base)
+                        proxima_ejemplo = time.monotonic() + random.uniform(180, 360)
                     reintentar_pendientes()
                 except Exception as e:  # pragma: no cover
                     log.exception("Fallo en tareas de fondo: %s", e)
