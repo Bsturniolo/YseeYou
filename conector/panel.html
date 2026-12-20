@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel de la tienda</title>
+<title>I See You · panel de la tienda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -140,11 +140,38 @@
   .temas-lista label:has(input:checked) { border-color:var(--acc); background:var(--acc-soft); }
   .temas-lista label:has(input:focus-visible) { outline:2px solid var(--acc); }
   @media (max-width:860px) { #temasBoton { display:none; } .grid { grid-template-columns:repeat(auto-fit, minmax(min(150px,100%), 1fr)); gap:10px; } .stat b { font-size:21px; } .card { padding:16px; } body.con-tema #guirnalda { left:0; } .fiestas .dibujo { width:64px; height:64px; opacity:.45; } }
+  /* ---------- I SEE YOU: entrada + ojo de fondo (dibujado en #ojo) */
+  #ojo { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.55; transition:opacity 1.4s ease; }
+  main, #arriba { position:relative; z-index:1; }
+  .card { background:color-mix(in srgb, var(--card) 84%, transparent); }
+  #lado, #arriba, main, #guirnalda, #lluvia, #ojoHud { transition:opacity .9s ease .25s; }
+  body.en-intro { background:#000; overflow:hidden; }
+  body.en-intro #ojo { opacity:1; }
+  body.en-intro #lado, body.en-intro #arriba, body.en-intro main, body.en-intro #guirnalda, body.en-intro #lluvia, body.en-intro #ojoHud { opacity:0; visibility:hidden; transition:none; }
+  #intro { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:9vh 20px 8vh; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; color:#f3d9d6; cursor:pointer; transition:opacity .8s ease; }
+  #intro.fuera { opacity:0; pointer-events:none; }
+  #iTitulo { margin:0; font:700 clamp(30px, 7vw, 76px)/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing:.32em; padding-left:.32em; color:#fff; text-shadow:0 0 18px rgba(255,40,50,.55), 0 0 2px #fff; }
+  #iSub { margin:12px 0 0; text-align:center; font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:#d4575c; }
+  .i-abajo { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  #iLinea { margin:0; min-height:1.4em; font-size:14px; color:#ff8a8f; }
+  #iLinea::after { content:"_"; animation:iCursor 1s steps(1) infinite; }
+  #iEntrar { font:600 13px ui-monospace, Menlo, Consolas, monospace; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:rgba(0,0,0,.55); border:1px solid #e0464d; border-radius:4px; padding:11px 22px; box-shadow:0 0 22px rgba(224,70,77,.35); }
+  #iEntrar:hover, #iEntrar:focus-visible { background:#e0464d; outline:none; }
+  @keyframes iCursor { 50% { opacity:0; } }
+  #ojoHud { position:fixed; right:16px; bottom:12px; z-index:4; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font:11px/1.3 ui-monospace, Menlo, Consolas, monospace; color:var(--mut); pointer-events:none; text-align:right; }
+  #ojoMsj { color:#ff8a8f; min-height:1.3em; }
+  @media (max-width:860px) { #ojoHud { bottom:calc(70px + env(safe-area-inset-bottom)); right:10px; } #ojoCuenta { display:none; } #intro { padding:7vh 16px 9vh; } }
 </style>
 </head>
-<body>
+<body class="en-intro">
+<canvas id="ojo" aria-hidden="true"></canvas>
+<div id="intro" role="dialog" aria-label="Bienvenida">
+  <div><h1 id="iTitulo">I SEE YOU</h1><p id="iSub">panel de la tienda</p></div>
+  <div class="i-abajo"><p id="iLinea" aria-live="polite"></p><button id="iEntrar" type="button">Entrar al panel</button></div>
+</div>
+<div id="ojoHud" aria-hidden="true"><span id="ojoCuenta"></span><span id="ojoMsj"></span></div>
 <aside id="lado">
-  <div class="marca"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="m9 16 2-2 1.5 1.5L15 13"/></svg></span><span><b>Ecomers</b><small>panel de la tienda</small></span></div>
+  <div class="marca"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span><span><b>I See You</b><small>panel de la tienda</small></span></div>
   <nav id="nav"></nav>
   <div id="estadoTienda"></div>
   <button id="temasBoton" type="button">🎉 Temas y fechas</button>
@@ -196,7 +223,7 @@ async function estadoLateral() {
   } catch (err) { return null; }
 }
 
-function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); if (window.ojo) window.ojo.evento('sorpresa'); }
 
 async function api(ruta, metodo = 'GET', cuerpo) {
   const r = await fetch(ruta, { method: metodo, headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
@@ -211,7 +238,7 @@ function login() {
   document.body.classList.add('fuera');
   $('#lado').style.display = 'none'; $('#arriba').style.display = 'none';
   $('#vista').style.margin = '0'; $('#vista').style.padding = '0'; $('#vista').style.maxWidth = 'none';
-  $('#vista').innerHTML = `<div class="entrar"><div class="card"><div class="marca" style="padding:0 0 18px"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="m9 16 2-2 1.5 1.5L15 13"/></svg></span><span><b>Ecomers</b><small>panel de la tienda</small></span></div>
+  $('#vista').innerHTML = `<div class="entrar"><div class="card"><div class="marca" style="padding:0 0 18px"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span><span><b>I See You</b><small>panel de la tienda</small></span></div>
     <form id="fLogin"><label>Clave<input id="clave" type="password" autocomplete="current-password" required autofocus></label>
     <p class="tiny mut">Es la que aparece en la terminal al arrancar con <code>iniciar.sh</code>.</p>
     <p style="margin-bottom:0"><button class="pri" style="width:100%">Entrar</button></p></form></div></div>`;
@@ -619,6 +646,368 @@ async function conexion() {
 
 aplicarTema();
 render();
+</script>
+<script>
+/* I SEE YOU: el ojo de fondo del panel.
+   Se dibuja el ojo liso en un lienzo aparte y después se "recorta" con una máscara de letras,
+   así se ve hecho de caracteres. Sigue al cursor, pestañea, cuenta los pestañeos (se guardan
+   en este navegador) y cada 1000 muestra algo en el reflejo. Además tiene eventos al azar. */
+(() => {
+  const cv = document.getElementById('ojo');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  const lienzo = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
+  const [SC, sx] = lienzo(), [MC, mx] = lienzo(), [GC, gx] = lienzo();
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CW = 7, CH = 11, LETRAS = '@#%&8B$WM@#%&8B$WMoahkbdpqwmZO0QLCJUYXzcvunx*+=<>{}[]/|';
+  const rnd = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const suave = t => t * t * (3 - 2 * t);
+  const env = (p, b = .15) => cl(Math.min(p / b, (1 - p) / b), 0, 1);
+  const letra = () => LETRAS[Math.floor(Math.random() * LETRAS.length)];
+  const hud = document.getElementById('ojoCuenta'), hudMsj = document.getElementById('ojoMsj');
+  const CADA = 1000;
+
+  let w = 0, h = 0, modo = document.body.classList.contains('en-intro') ? 'intro' : 'panel';
+  const E = { cx: 0, cy: 0, W: 0, ox: 0, oy: 0, tx: 0, ty: 0, pup: .42, cierre: 1 };
+  let raton = { x: 0, y: 0, t: -1e9 }, proxMirada = 0;
+
+  // ---------- piezas fijas al azar (venas, rayitos del iris, pestañas)
+  const venas = [];
+  for (let i = 0; i < 26; i++) {
+    const lado = i % 2 ? 1 : -1;
+    let u = lado * rnd(.3, .48), v = rnd(-.07, .07); const pts = [[u, v]];
+    for (let k = 0, n = Math.floor(rnd(4, 9)); k < n; k++) { u -= lado * rnd(.015, .035); v += rnd(-.022, .022); pts.push([u, v]); }
+    venas.push({ pts, a: rnd(.25, .7), g: rnd(.8, 2.2) });
+  }
+  const rayos = Array.from({ length: 170 }, () => ({ a: rnd(0, Math.PI * 2), r1: rnd(.36, .5), r2: rnd(.7, .98), c: Math.random(), g: rnd(.8, 2) }));
+  const pestanas = Array.from({ length: 64 }, (_, i) => ({ t: .05 + .9 * i / 63 + rnd(-.006, .006), l: rnd(.75, 1.25), curva: rnd(.2, .5) }));
+  // colores del iris (ámbar como el del video; el celeste aparece en el evento "cambio de color")
+  const IRIS = {
+    ambar: { stops: ['#0b0906', '#3a2510', '#8a5a22', '#c89a52', '#e2c27f', '#9b6a2c', '#1a1209'], rayos: ['#f0d59a', '#b47a33', '#6b4419'] },
+    celeste: { stops: ['#071820', '#1d5870', '#4f97b2', '#a7d3e0', '#d0e6ea', '#c3843f', '#0b0d10'], rayos: ['#dff4fa', '#7fbcd3', '#d49a55'] },
+    rojo: { stops: ['#100304', '#4a0a0f', '#a3141d', '#e8464d', '#ff9a8a', '#7a0d12', '#120203'], rayos: ['#ffc2b8', '#ff5a5f', '#7a0d12'] }
+  };
+  let iris = 'ambar';
+
+  // ---------- tamaño y máscara de letras
+  function medir() {
+    w = innerWidth; h = innerHeight;
+    for (const c of [cv, SC, MC, GC]) { c.width = w; c.height = h; }
+    mx.clearRect(0, 0, w, h);
+    mx.font = `bold ${CH - 1}px ui-monospace, Menlo, Consolas, monospace`; mx.textBaseline = 'top'; mx.fillStyle = '#fff';
+    for (let y = 0; y < h; y += CH) for (let x = 0; x < w; x += CW) mx.fillText(letra(), x, y);
+    const o = objetivo(); if (!E.W) Object.assign(E, o);
+    if (quieto) dibujar(performance.now());
+  }
+  function cambiarLetras(cuantas) {
+    const cols = Math.ceil(w / CW), filas = Math.ceil(h / CH);
+    for (let i = 0; i < cuantas; i++) {
+      const x = Math.floor(Math.random() * cols) * CW, y = Math.floor(Math.random() * filas) * CH;
+      mx.clearRect(x, y, CW, CH); mx.fillText(letra(), x, y);
+    }
+  }
+  function objetivo() {
+    if (modo === 'intro') return { cx: w / 2, cy: h * .5, W: Math.min(w * .92, h * 1.32, 1300) };
+    const lado = w > 860 ? 228 : 0, ancho = w - lado;
+    return { cx: lado + ancho / 2, cy: h * .55, W: Math.min(ancho * .92, h * 1.3, 1150) };
+  }
+
+  // ---------- pestañeos y contador
+  let cuenta = 0; try { cuenta = +localStorage.getItem('ojo-pestaneos') || 0; } catch (e) {}
+  const pintarCuenta = () => { if (hud) hud.textContent = `👁 ${cuenta.toLocaleString('es-AR')} · próximo reflejo en ${(CADA - cuenta % CADA).toLocaleString('es-AR')}`; };
+  pintarCuenta();
+  let parpadeo = null, proxParpadeo = 0, apertura = null;
+  function pestanear(t, rapido) {
+    if (parpadeo) return;
+    parpadeo = { t0: t, dur: rapido ? 150 : rnd(170, 240) };
+    if (Math.random() < .12 && !rapido) proxParpadeo = t + 330; // a veces pestañea dos veces
+    else proxParpadeo = t + rnd(2600, 6800);
+    cuenta++; try { localStorage.setItem('ojo-pestaneos', cuenta); } catch (e) {}
+    pintarCuenta();
+    if (cuenta % CADA === 0) setTimeout(() => evento('reflejo'), 260);
+  }
+  function valorParpadeo(t) {
+    let v = 0;
+    if (apertura) { const p = (t - apertura.t0) / apertura.dur; v = p < 0 ? 1 : p >= 1 ? 0 : 1 - suave(p); if (p >= 1) apertura = null; }
+    if (parpadeo) {
+      const p = (t - parpadeo.t0) / parpadeo.dur;
+      if (p >= 1) parpadeo = null; else v = Math.max(v, p < .45 ? suave(p / .45) : p < .55 ? 1 : 1 - suave((p - .55) / .45));
+    }
+    return v;
+  }
+
+  // ---------- eventos (como en un juego)
+  const EVENTOS = {
+    susto:     { dur: 1600, txt: 'algo lo asustó' },
+    sueno:     { dur: 6500, txt: 'tiene sueño…' },
+    glitch:    { dur: 1300, txt: 'señal perdida' },
+    vuelta:    { dur: 2400, txt: 'revoleó los ojos' },
+    espia:     { dur: 3200, txt: '¿quién anda ahí?' },
+    latido:    { dur: 2200, txt: 'late' },
+    color:     { dur: 5200, txt: 'cambió de color' },
+    bizco:     { dur: 2600, txt: 'mira de cerca' },
+    reflejo:   { dur: 5600, txt: '' },
+    enojo:     { dur: 2400, txt: 'no lo toques' },
+    ofendido:  { dur: 5200, txt: 'se ofendió' },
+    sorpresa:  { dur: 1300, txt: '¡novedad!' }
+  };
+  const AZAR = ['susto', 'sueno', 'glitch', 'vuelta', 'espia', 'latido', 'color', 'bizco'];
+  let ev = null, proxEvento = 0, escena = 0, msjHasta = 0;
+  function evento(k) {
+    const d = EVENTOS[k]; if (!d || (ev && ev.k === 'reflejo')) return;
+    const t = performance.now();
+    ev = { k, t0: t, dur: d.dur };
+    if (k === 'reflejo') escena = Math.floor(Math.random() * ESCENAS.length);
+    if (k === 'color') ev.iris = iris === 'ambar' ? (Math.random() < .5 ? 'celeste' : 'rojo') : 'ambar';
+    decir(k === 'reflejo' ? `pestañeo ${cuenta.toLocaleString('es-AR')}: mirá el reflejo` : d.txt);
+    if (quieto) { ev = null; }
+  }
+  function decir(t) { if (hudMsj) { hudMsj.textContent = t ? '> ' + t : ''; msjHasta = performance.now() + 3200; } }
+
+  // ---------- lo que se ve en el reflejo de la pupila (P = radio de la pupila)
+  const ESCENAS = [
+    function pasillo(c, P, p) {
+      c.fillStyle = '#0d2430'; c.fillRect(-P, -P, 2 * P, 2 * P);
+      const dx = P * .2, ar = -P * .5, ab = P * .35;
+      c.strokeStyle = '#3f7d93'; c.lineWidth = P * .03; c.beginPath();
+      for (const [a, b, x, y] of [[-P, -P, -dx, ar], [P, -P, dx, ar], [-P, P, -dx, ab], [P, P, dx, ab]]) { c.moveTo(a, b); c.lineTo(x, y); }
+      c.stroke();
+      c.fillStyle = '#bfe6f0'; for (let i = 0; i < 3; i++) { const k = i / 3, y = lerp(-P * .85, ar, k), s = lerp(P * .16, P * .05, k); c.fillRect(-s, y, 2 * s, s * .35); }
+      const g = c.createLinearGradient(0, ar, 0, ab); g.addColorStop(0, '#eefbff'); g.addColorStop(1, '#7fbccd');
+      c.fillStyle = g; c.fillRect(-dx, ar, 2 * dx, ab - ar);
+      const s = 1 + p * .9; c.save(); c.translate(0, ab); c.scale(s, s); c.fillStyle = '#04090c';
+      c.beginPath(); c.arc(0, -P * .6, P * .055, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(-P * .07, -P * .53); c.lineTo(P * .07, -P * .53); c.lineTo(P * .05, 0); c.lineTo(-P * .05, 0); c.fill(); c.restore();
+    },
+    function atras(c, P) {
+      c.fillStyle = '#0a1a22'; c.fillRect(-P, -P, 2 * P, 2 * P);
+      c.fillStyle = '#9fd3e3'; c.fillRect(-P * .7, -P * .8, P * 1.4, P * .95);
+      c.fillStyle = '#0a1a22'; c.fillRect(-P * .02, -P * .8, P * .04, P * .95); c.fillRect(-P * .7, -P * .36, P * 1.4, P * .04);
+      c.fillStyle = '#020405';
+      c.beginPath(); c.ellipse(P * .05, P * .02, P * .26, P * .33, 0, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(0, P * .9, P * .8, P * .5, 0, 0, 7); c.fill();
+    },
+    function teveo(c, P) {
+      c.fillStyle = '#0b1d26'; c.fillRect(-P, -P, 2 * P, 2 * P);
+      c.save(); c.scale(-1, 1); c.fillStyle = '#e6f6fa'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `bold ${P * .36}px ui-monospace, Menlo, Consolas, monospace`; c.fillText('TE VEO', 0, 0); c.restore();
+    },
+    function cursor(c, P) {
+      c.fillStyle = '#0b1d26'; c.fillRect(-P, -P, 2 * P, 2 * P);
+      const k = P * .75, pts = [[0, 0], [0, 1], [.27, .77], [.44, 1.12], [.6, 1.05], [.43, .7], [.74, .7]];
+      c.save(); c.translate(-P * .22, -P * .5); c.fillStyle = '#f2fbfd'; c.beginPath();
+      pts.forEach(([x, y], i) => i ? c.lineTo(x * k, y * k) : c.moveTo(x * k, y * k)); c.closePath(); c.fill(); c.restore();
+    },
+    function panel(c, P) {
+      c.fillStyle = '#0b1d26'; c.fillRect(-P, -P, 2 * P, 2 * P);
+      c.fillStyle = '#cfeaf2'; c.fillRect(-P * .62, -P * .42, P * 1.24, P * .8);
+      c.fillStyle = '#163846'; c.fillRect(-P * .62, -P * .42, P * .26, P * .8);
+      c.fillStyle = '#3f7d93'; [.5, .8, .35, .65].forEach((v, i) => c.fillRect(-P * .25 + i * P * .2, P * .3 - v * P * .55, P * .12, v * P * .55));
+      c.fillStyle = '#0b1d26'; c.fillRect(-P * .08, P * .38, P * .16, P * .22); c.fillRect(-P * .25, P * .58, P * .5, P * .05);
+    }
+  ];
+
+  // ---------- dibujo
+  function curva(c, t, a, k, b) { const u = 1 - t; return [u * u * a[0] + 2 * u * t * k[0] + t * t * b[0], u * u * a[1] + 2 * u * t * k[1] + t * t * b[1]]; }
+  function dibujarEscena(t, m) {
+    const c = sx, W = E.W, H = W * .42;
+    const cx = E.cx + m.sacudon * Math.sin(t * .09) * W * .006, cy = E.cy + m.sacudon * Math.cos(t * .11) * W * .003;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    // piel
+    c.save(); c.translate(cx, cy); c.scale(1, .5);
+    let g = c.createRadialGradient(0, 0, H * .2, 0, 0, W * .72);
+    g.addColorStop(0, '#8a1218'); g.addColorStop(.42, '#55080d'); g.addColorStop(.75, '#220305'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(-W, -W, 2 * W, 2 * W); c.restore();
+    // pliegues de la piel
+    const pliegue = (k, arriba) => {
+      const s = W * (.5 + .085 * k), off = arriba ? -H * (1.08 + .34 * k) : H * (.82 + .3 * k);
+      const a = [cx - s, cy + H * .05 * k * (arriba ? 1 : -.3)], b = [cx + s, cy - H * .04 * k * (arriba ? 1 : .3)], q = [cx - W * .04, cy + off];
+      const lg = c.createLinearGradient(a[0], 0, b[0], 0);
+      lg.addColorStop(0, 'rgba(230,50,58,0)'); lg.addColorStop(.5, `rgba(235,60,66,${.55 - k * .07})`); lg.addColorStop(1, 'rgba(230,50,58,0)');
+      c.strokeStyle = lg; c.lineWidth = H * (.1 - k * .008); c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...q, ...b); c.stroke();
+      c.strokeStyle = 'rgba(10,0,0,.7)'; c.lineWidth = H * .035; c.beginPath(); c.moveTo(a[0], a[1] + H * .07); c.quadraticCurveTo(q[0], q[1] + H * .07, b[0], b[1] + H * .07); c.stroke();
+    };
+    for (let k = 1; k <= 5; k++) pliegue(k, true);
+    for (let k = 1; k <= 4; k++) pliegue(k, false);
+    // forma del ojo
+    const cierre = cl(m.cierre, -.3, 1);
+    const L = [cx - W / 2, cy + H * .04], R = [cx + W / 2, cy - H * .06];
+    const ku = [cx - W * .06, lerp(cy - H * 1.08, cy + H * .78, cierre)], kd = [cx + W * .04, cy + H * .82];
+    const forma = () => { c.beginPath(); c.moveTo(...L); c.quadraticCurveTo(...ku, ...R); c.quadraticCurveTo(...kd, ...L); c.closePath(); };
+    c.save(); forma(); c.clip();
+    // blanco del ojo
+    c.save(); c.translate(cx, cy); c.scale(1, .45);
+    g = c.createRadialGradient(0, 0, 0, 0, 0, W * .5);
+    g.addColorStop(0, '#f2e4de'); g.addColorStop(.38, '#dcb6ad'); g.addColorStop(.72, '#9a3f3f'); g.addColorStop(1, '#2a0507');
+    c.fillStyle = g; c.fillRect(-W, -W, 2 * W, 2 * W); c.restore();
+    c.lineCap = 'round';
+    for (const v of venas) {
+      c.strokeStyle = `rgba(185,18,30,${v.a})`; c.lineWidth = v.g * W / 900; c.beginPath();
+      v.pts.forEach(([u, y], i) => i ? c.lineTo(cx + u * W, cy + y * W) : c.moveTo(cx + u * W, cy + y * W)); c.stroke();
+    }
+    if (m.rojo > 0) { c.fillStyle = `rgba(190,0,20,${m.rojo * .45})`; c.fillRect(cx - W, cy - W, 2 * W, 2 * W); }
+    // iris
+    const RI = H * .5, ix = cx + E.ox * W * .17 + m.bizco * W * .05, iy = cy + E.oy * H * .22;
+    const pal = IRIS[iris], pal2 = IRIS[m.iris2 || iris];
+    const pintarIris = (P, alfa) => {
+      c.globalAlpha = alfa;
+      g = c.createRadialGradient(ix, iy, 0, ix, iy, RI);
+      const pos = [0, .34, .5, .66, .8, .9, 1]; P.stops.forEach((s, i) => g.addColorStop(pos[i], s));
+      c.fillStyle = g; c.beginPath(); c.arc(ix, iy, RI, 0, 7); c.fill();
+      for (const r of rayos) {
+        c.strokeStyle = P.rayos[Math.floor(r.c * 3)]; c.globalAlpha = alfa * .55; c.lineWidth = r.g * W / 1000;
+        c.beginPath(); c.moveTo(ix + Math.cos(r.a) * RI * r.r1, iy + Math.sin(r.a) * RI * r.r1); c.lineTo(ix + Math.cos(r.a) * RI * r.r2, iy + Math.sin(r.a) * RI * r.r2); c.stroke();
+      }
+      c.globalAlpha = 1;
+    };
+    pintarIris(pal, 1);
+    if (m.iris2) pintarIris(pal2, m.mezcla);
+    c.strokeStyle = '#050608'; c.lineWidth = RI * .07; c.beginPath(); c.arc(ix, iy, RI * .965, 0, 7); c.stroke();
+    // pupila y reflejo
+    const PR = RI * E.pup;
+    c.fillStyle = '#010203'; c.beginPath(); c.arc(ix, iy, PR, 0, 7); c.fill();
+    if (m.reflejo > 0) {
+      c.save(); c.beginPath(); c.arc(ix, iy, PR * .97, 0, 7); c.clip(); c.translate(ix, iy);
+      c.globalAlpha = m.reflejo * (.82 + .18 * Math.random()); ESCENAS[escena](c, PR, m.avance); c.restore(); c.globalAlpha = 1;
+    }
+    // brillos
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    c.save(); c.translate(ix - RI * .4, iy - RI * .42); c.rotate(-.3); c.fillRect(-RI * .07, -RI * .1, RI * .14, RI * .2); c.restore();
+    c.beginPath(); c.arc(ix + RI * .28, iy + RI * .3, RI * .035, 0, 7); c.fill();
+    // sombra del párpado y de las esquinas
+    const yArriba = .25 * L[1] + .5 * ku[1] + .25 * R[1];
+    g = c.createLinearGradient(0, yArriba, 0, yArriba + H * .42); g.addColorStop(0, 'rgba(25,0,2,.9)'); g.addColorStop(1, 'rgba(25,0,2,0)');
+    c.fillStyle = g; c.fillRect(cx - W, yArriba - 4, 2 * W, H * .5);
+    for (const [px, py] of [L, R]) {
+      g = c.createRadialGradient(px, py, 0, px, py, W * .2); g.addColorStop(0, 'rgba(120,10,20,.75)'); g.addColorStop(1, 'rgba(120,10,20,0)');
+      c.fillStyle = g; c.fillRect(px - W * .2, py - W * .2, W * .4, W * .4);
+    }
+    c.restore();
+    // bordes y pestañas
+    c.strokeStyle = '#140203'; c.lineWidth = H * .05; c.beginPath(); c.moveTo(...L); c.quadraticCurveTo(...ku, ...R); c.stroke();
+    c.strokeStyle = 'rgba(240,160,160,.45)'; c.lineWidth = H * .02; c.beginPath(); c.moveTo(...L); c.quadraticCurveTo(...kd, ...R); c.stroke();
+    c.strokeStyle = '#1a0405'; c.lineWidth = Math.max(1, W / 700);
+    for (const p of pestanas) {
+      const [px, py] = curva(c, p.t, L, ku, R), [qx, qy] = curva(c, p.t + .01, L, ku, R);
+      let nx = qy - py, ny = -(qx - px); const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n; if (ny > 0) { nx = -nx; ny = -ny; }
+      const lean = (p.t - .5) * 1.3, co = Math.cos(lean), si = Math.sin(lean);
+      const dx = nx * co - ny * si, dy = nx * si + ny * co, l = H * (.1 + .2 * Math.sin(Math.PI * p.t)) * p.l;
+      c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + dx * l * .6, py + dy * l * .6, px + dx * l + (p.t - .5) * l * p.curva, py + dy * l - l * p.curva * .3); c.stroke();
+    }
+  }
+
+  let ultimoLetras = 0;
+  function dibujar(t) {
+    // valores de base y lo que cambia el evento activo
+    const m = { cierre: valorParpadeo(t), sacudon: 0, rojo: 0, reflejo: 0, avance: 0, bizco: 0, iris2: null, mezcla: 0, glitch: 0 };
+    let pupObj = Date.now() - raton.t < 600 ? .36 : .44, mira = null;
+    if (ev) {
+      const p = (t - ev.t0) / ev.dur, e = env(p);
+      if (p >= 1) { if (ev.k === 'color') iris = ev.iris; ev = null; }
+      else switch (ev.k) {
+        case 'susto': m.cierre -= .25 * e; pupObj = .25; m.sacudon = 3 * (1 - p); break;
+        case 'sueno': if (p < .8) { m.cierre = Math.max(m.cierre, .72 * suave(cl(p / .5, 0, 1)) + .07 * Math.sin(t / 260)); pupObj = .55; } else m.cierre -= .2 * (1 - (p - .8) / .2); break;
+        case 'glitch': m.glitch = e; break;
+        case 'vuelta': mira = [Math.cos(p * Math.PI * 2 - Math.PI / 2) * .9, Math.sin(p * Math.PI * 2 - Math.PI / 2) * .9]; break;
+        case 'espia': mira = p < .35 ? [-1, -.2] : p < .7 ? [1, -.2] : [0, 0]; m.cierre = Math.max(m.cierre, .3 * e); break;
+        case 'latido': pupObj = .42 + .14 * Math.sin(p * Math.PI * 8) * e; break;
+        case 'color': m.iris2 = ev.iris; m.mezcla = suave(cl((p - .3) / .4, 0, 1)); m.glitch = p > .28 && p < .34 ? 1 : 0; break;
+        case 'bizco': m.bizco = -e; mira = [0, .2]; pupObj = .3; break;
+        case 'reflejo': m.reflejo = env(p, .12); m.avance = p; pupObj = .62; mira = [0, 0]; break;
+        case 'enojo': m.rojo = e; m.cierre = Math.max(m.cierre, .38 * e); m.sacudon = 2 * e; pupObj = .3; break;
+        case 'ofendido': m.cierre = Math.max(m.cierre, p < .85 ? suave(cl(p / .1, 0, 1)) : 1 - suave((p - .85) / .15)); m.rojo = .4 * e; break;
+        case 'sorpresa': m.cierre -= .2 * e; pupObj = .3; break;
+      }
+    }
+    // a dónde mira
+    if (mira) { E.tx = mira[0]; E.ty = mira[1]; }
+    else if (Date.now() - raton.t < 4000) { E.tx = cl((raton.x - E.cx) / (w * .45), -1, 1); E.ty = cl((raton.y - E.cy) / (h * .45), -1, 1); }
+    else if (t > proxMirada) { E.tx = rnd(-.7, .7); E.ty = rnd(-.5, .5); proxMirada = t + rnd(900, 3200); }
+    E.ox = lerp(E.ox, E.tx, .14); E.oy = lerp(E.oy, E.ty, .14);
+    E.pup = lerp(E.pup, pupObj, .08);
+    const o = objetivo(), f = quieto ? 1 : .06; E.cx = lerp(E.cx, o.cx, f); E.cy = lerp(E.cy, o.cy, f); E.W = lerp(E.W, o.W, f);
+
+    dibujarEscena(t, m);
+    if (t - ultimoLetras > 90) { cambiarLetras(m.glitch ? 3000 : 260); ultimoLetras = t; }
+    gx.globalCompositeOperation = 'copy'; gx.drawImage(MC, 0, 0);
+    gx.globalCompositeOperation = 'source-in'; gx.drawImage(SC, 0, 0);
+    gx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = .26; ctx.drawImage(SC, 0, 0); ctx.globalAlpha = 1;
+    if (m.glitch > 0) {
+      for (let y = 0; y < h; y += 24) { const d = Math.random() < .35 ? rnd(-40, 40) * m.glitch : 0; ctx.drawImage(GC, 0, y, w, 24, d, y, w, 24); }
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45 * m.glitch; ctx.drawImage(GC, 6, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    } else {
+      ctx.drawImage(GC, 0, 0);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(GC, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+  }
+
+  let cuadro = 0;
+  function bucle(t) {
+    requestAnimationFrame(bucle);
+    if (modo === 'panel' && (cuadro++ & 1)) return;   // en el panel alcanza con 30 cuadros por segundo
+    if (!parpadeo && !apertura && t > proxParpadeo) pestanear(t);
+    if (!ev && t > proxEvento) { if (proxEvento) evento(AZAR[Math.floor(Math.random() * AZAR.length)]); proxEvento = t + rnd(20000, 45000); }
+    if (msjHasta && t > msjHasta) { hudMsj.textContent = ''; msjHasta = 0; }
+    dibujar(t);
+  }
+
+  // ---------- entrada "I SEE YOU"
+  const intro = document.getElementById('intro');
+  function entrar() {
+    if (modo === 'panel') return;
+    modo = 'panel'; document.body.classList.remove('en-intro');
+    if (intro) { intro.classList.add('fuera'); setTimeout(() => intro.remove(), 900); }
+    if (quieto) dibujar(performance.now());
+  }
+  if (intro && modo === 'intro') {
+    const tit = document.getElementById('iTitulo'), linea = document.getElementById('iLinea'), final = tit.textContent;
+    const t0 = performance.now();
+    if (!quieto) {
+      const mezclar = () => {
+        const p = (performance.now() - t0) / 1300;
+        tit.textContent = [...final].map((ch, i) => ch === ' ' || p > i / final.length ? ch : letra()).join('');
+        if (p < 1) requestAnimationFrame(mezclar); else tit.textContent = final;
+      };
+      mezclar();
+    }
+    const frase = 'te estaba esperando';
+    setTimeout(() => { let i = 0; const tipo = setInterval(() => { linea.textContent = '> ' + frase.slice(0, ++i); if (i >= frase.length) clearInterval(tipo); }, quieto ? 0 : 65); }, quieto ? 0 : 1500);
+    intro.addEventListener('click', entrar);
+    addEventListener('keydown', e => { if (modo === 'intro' && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); entrar(); } });
+    setTimeout(() => document.getElementById('iEntrar').focus({ preventScroll: true }), 50);
+    setTimeout(entrar, 9000);
+  }
+
+  // ---------- el cursor, pinchar el ojo y la palabra secreta
+  addEventListener('pointermove', e => { raton = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true });
+  let pinchazos = [];
+  addEventListener('pointerdown', e => {
+    raton = { x: e.clientX, y: e.clientY, t: Date.now() };
+    if (modo !== 'panel' || quieto) return;
+    const fondo = e.target === document.body || e.target === document.documentElement || ['vista', 'arriba'].includes(e.target.id) || e.target.tagName === 'MAIN';
+    if (!fondo || Math.hypot(e.clientX - E.cx, (e.clientY - E.cy) * 2) > E.W * .45) return;
+    const t = performance.now(); pinchazos = pinchazos.filter(x => t - x < 4000); pinchazos.push(t);
+    pestanear(t, true);
+    if (pinchazos.length >= 5) { pinchazos = []; ev = null; evento('ofendido'); } else evento('enojo');
+  });
+  let tecleado = '';
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key.length !== 1) return;
+    tecleado = (tecleado + e.key.toLowerCase()).slice(-12);
+    if (tecleado.endsWith('teveo')) { ev = null; evento('reflejo'); }
+    if (tecleado.endsWith('glitch')) { ev = null; evento('glitch'); }
+  });
+
+  window.ojo = { evento, cuenta: () => cuenta };
+  addEventListener('resize', medir);
+  medir();
+  if (modo === 'intro') { E.cierre = 1; apertura = { t0: performance.now() + 500, dur: 1100 }; proxParpadeo = performance.now() + 4500; }
+  if (quieto) { apertura = null; dibujar(performance.now()); return; }
+  requestAnimationFrame(bucle);
+})();
 </script>
 </body>
 </html>

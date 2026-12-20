@@ -50,8 +50,8 @@ Son 4 partes. Las marcadas con 👤 necesitan a la clienta o una cuenta.
 Hace falta un servidor con Docker (cualquier VPS chico alcanza) y un dominio o subdominio que apunte a su IP (por ejemplo `panel.latienda.com.ar`).
 
 ```bash
-git clone https://github.com/Bsturniolo/ecomers.git
-cd ecomers/deploy
+git clone https://github.com/Bsturniolo/YseeYou.git
+cd YseeYou/deploy
 cp .env.ejemplo .env
 nano .env        # completar DOMINIO, URL_PUBLICA, ADMIN_TOKEN, TN_APP_ID, TN_APP_SECRETO, TN_CONTACTO
 docker compose up -d --build
