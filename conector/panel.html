@@ -127,8 +127,13 @@
   #ojoMsj { color:#ff8a8f; min-height:1.3em; }
   @media (max-width:860px) { #ojoHud { bottom:calc(70px + env(safe-area-inset-bottom)); right:10px; } #ojoCuenta { display:none; } #intro { padding:7vh 16px 9vh; } }
   /* ---------- todo escrito en el vidrio: menú abajo sin marco, tarjetas sin caja */
-  #lado { inset:auto 0 0 0; top:auto !important; width:auto; height:auto; flex-direction:row; align-items:center; gap:20px; padding:16px 24px 18px; background:linear-gradient(to top, rgba(0,0,0,.95) 45%, rgba(0,0,0,.5) 75%, transparent); border:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
-  body.ojo-cerrado #lado { background:linear-gradient(to top, rgba(0,0,0,.95) 45%, rgba(0,0,0,.5) 75%, transparent); border:0; }
+  #lado, body.ojo-cerrado #lado { position:relative; inset:auto; width:auto; height:auto; flex-direction:row; align-items:center; gap:20px; padding:10px 24px 18px; background:none; border:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  /* las listas se mueven adentro de #rollo, que termina donde empieza el menú: se esfuman antes de llegar y nunca se enciman */
+  body { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
+  body > * { flex:none; }
+  #rollo { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; outline:none; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent; position:relative; z-index:1;
+    -webkit-mask-image:linear-gradient(transparent, #000 16px, #000 calc(100% - 52px), transparent calc(100% - 8px)); mask-image:linear-gradient(transparent, #000 16px, #000 calc(100% - 52px), transparent calc(100% - 8px)); }
+  body.fuera #rollo { -webkit-mask-image:none; mask-image:none; }
   .marca { padding:0; }
   #nav { flex-direction:row; gap:4px; margin:0 auto; }
   #nav a, #nav a:hover, #nav a.on { background:none; }
@@ -136,7 +141,7 @@
   #nav a:hover { color:var(--tx); }
   #nav a.on { color:var(--acc); text-shadow:0 0 14px color-mix(in srgb, var(--acc) 70%, transparent), 0 1px 10px #000; }
   #arriba { margin:0 auto; max-width:1240px; }
-  main { margin:0 auto; padding-bottom:120px; }
+  main { margin:0 auto; padding-bottom:44px; }
   #ojoHud { bottom:auto; top:14px; }
   /* ojo abierto: números y textos en el aire */
   .card { --bg:transparent; background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; text-shadow:0 0 6px #000, 0 1px 14px #000, 0 0 2px #000; }
@@ -148,13 +153,13 @@
   /* ojo cerrado: aparece el marco, pero casi no se ve */
   body.ojo-cerrado .card { background:rgba(255,255,255,.018); border-color:rgba(255,255,255,.05); }
   @media (max-width:860px) {
-    #lado, body.ojo-cerrado #lado { background:linear-gradient(to top, #000 50%, rgba(0,0,0,.6) 80%, transparent); padding:14px 4px calc(8px + env(safe-area-inset-bottom)); -webkit-backdrop-filter:none; backdrop-filter:none; border:0; }
+    #lado, body.ojo-cerrado #lado { padding:8px 4px calc(8px + env(safe-area-inset-bottom)); }
     #nav { margin:0; } #nav a { padding:6px 0; }
     #ojoHud { top:auto; bottom:calc(76px + env(safe-area-inset-bottom)); }
-    main { padding-bottom:110px; }
+    main { padding-bottom:44px; }
   }
   /* ---------- letras cortadas a mano, gruesas para que se lean sobre el ojo: Londrina Solid + un temblor (filtro #rayado) en lo grande */
-  main { zoom:1.36; max-width:calc(1240px / 1.36); } #toast { zoom:1.36; }
+  main { zoom:1.36; max-width:calc(1240px / 1.36); } #toast { zoom:1.36; bottom:64px; }
   body { font-weight:400; letter-spacing:.022em; --tx:#fbf9f6; --mut:#d6d3d0; }
   .card { text-shadow:0 0 2px #000, 0 0 5px #000, 0 0 12px #000, 0 1px 20px #000; }
   #arriba { display:none !important; }
@@ -166,7 +171,7 @@
   .stat b { font-size:35px; font-weight:400; letter-spacing:.01em; white-space:nowrap; }
   h2 { font-size:23px; font-weight:400; letter-spacing:.02em; }
   .stat > small:first-child { font-size:12.5px; letter-spacing:.08em; }
-  main { padding-top:30px; }
+  main { padding-top:30px; } .entrar { min-height:calc(100vh / 1.36); }
   #qVentas, #qCli { flex:1 1 200px; width:auto; }
   @media (min-width:861px) { .row:has(> #qVentas), .row:has(> #qCli) { flex-wrap:nowrap; } #csv { white-space:nowrap; } }
   td.tiny:first-child { white-space:nowrap; }
@@ -182,7 +187,7 @@
   @media (max-width:860px) {
     #nav { gap:0; width:100%; justify-content:space-between; overflow-x:auto; }
     #nav a { font-size:clamp(13.5px, 4.1vw, 19px); letter-spacing:0; padding:6px 2px; flex:none; }
-    .stat b { font-size:26px; } main { zoom:1.2; max-width:none; }
+    .stat b { font-size:26px; } main { zoom:1.2; max-width:none; } .entrar { min-height:calc(100vh / 1.2); }
   }
 </style>
 </head>
@@ -194,11 +199,11 @@
   <div class="i-abajo"><p id="iLinea" aria-live="polite"></p><button id="iEntrar" type="button">Entrar al panel</button></div>
 </div>
 <div id="ojoHud" aria-hidden="true"><span id="ojoCuenta"></span><span id="ojoMsj"></span></div>
+<div id="arriba"><div><h1 id="titulo"></h1><p id="subtitulo"></p></div><div id="acciones"></div></div>
+<div id="rollo" tabindex="-1"><main id="vista"></main></div>
 <aside id="lado">
   <nav id="nav"></nav>
 </aside>
-<div id="arriba"><div><h1 id="titulo"></h1><p id="subtitulo"></p></div><div id="acciones"></div></div>
-<main id="vista"></main>
 <div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s);
@@ -266,7 +271,7 @@ async function render() {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   try { await ({ inicio, ventas, productos, vender, balances, clientes, conexion }[v] || inicio)(); } catch (e) { fallo(e); }
 }
-window.onhashchange = render;
+window.onhashchange = () => { const r = $('#rollo'); r.scrollTop = 0; r.focus({ preventScroll: true }); render(); };
 
 
 // ---------- Inicio
@@ -1045,6 +1050,7 @@ setInterval(vigilar, 60000);
   function entrar() {
     if (modo === 'panel') return;
     modo = 'panel'; document.body.classList.remove('en-intro');
+    (document.getElementById('clave') || document.getElementById('rollo')).focus({ preventScroll: true });   // así las flechas y AvPág mueven la lista
     if (intro) { intro.classList.add('fuera'); setTimeout(() => intro.remove(), 900); }
     if (quieto) dibujar(performance.now());
   }
@@ -1073,7 +1079,7 @@ setInterval(vigilar, 60000);
   addEventListener('pointerdown', e => {
     raton = { x: e.clientX, y: e.clientY, t: Date.now() };
     if (modo !== 'panel' || quieto || cerrado) return;
-    const fondo = e.target === document.body || e.target === document.documentElement || ['vista', 'arriba'].includes(e.target.id) || e.target.tagName === 'MAIN';
+    const fondo = e.target === document.body || e.target === document.documentElement || ['vista', 'arriba', 'rollo'].includes(e.target.id) || e.target.tagName === 'MAIN';
     if (!fondo || Math.hypot(e.clientX - E.cx, (e.clientY - E.cy) * 2) > E.W * .45) return;
     const t = performance.now(); pinchazos = pinchazos.filter(x => t - x < 4000); pinchazos.push(t);
     pestanear(t, true);
